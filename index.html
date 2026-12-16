@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Trilha do Saber TEIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <style>
@@ -185,6 +187,135 @@
   .pbtns button b{font-size:30px}
   .pbtns button:active,.sortbtns button:active,.bigbtn:active{transform:scale(.96)}
   .tag{display:inline-block;background:var(--acc);color:#1a1a1a;border-radius:99px;padding:.4vh 1.6vh;font-size:2.4vh;font-weight:800}
+  /* ================= v5: interface "palco TEIA" ================= */
+  :root{--navy:#0a2a5c;--a2:#d9583f;--b2:#0087c4;--c2:#d47a00;--d2:#8f4f7c;--gold:#f9b000;--gold2:#f39200}
+  html,body{font-family:"CAIXA Std","Nunito","Segoe UI",system-ui,sans-serif}
+  body{background:
+    radial-gradient(ellipse 45% 60% at 50% -10%,rgba(255,255,255,.22) 0,transparent 70%),
+    radial-gradient(circle at 15% 10%,var(--bg2) 0,transparent 55%),
+    radial-gradient(circle at 85% 95%,#00b5e5 0,transparent 45%),var(--bg)}
+  /* botões com relevo e brilho */
+  .btn{background:linear-gradient(180deg,#ffd257 0,var(--gold) 45%,var(--gold2) 100%);color:#2a1a00;box-shadow:0 5px 0 #b86a00,0 8px 16px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.6);transition:transform .08s,box-shadow .08s}
+  .btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b86a00,0 3px 8px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.6)}
+  .btn.sec{background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.12));color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.35)}
+  button:disabled{opacity:.45;filter:grayscale(.6)}
+  /* cores das alternativas: tons TEIA com fundo mais escuro embaixo (contraste do texto branco) */
+  .o0{background:linear-gradient(180deg,var(--a) 0,var(--a2) 100%);box-shadow:0 .7vh 0 #a8402c}
+  .o1{background:linear-gradient(180deg,var(--b) 0,var(--b2) 100%);box-shadow:0 .7vh 0 #005f8c}
+  .o2{background:linear-gradient(180deg,var(--c) 0,var(--c2) 100%);box-shadow:0 .7vh 0 #9a5800}
+  .o3{background:linear-gradient(180deg,var(--d) 0,var(--d2) 100%);box-shadow:0 .7vh 0 #6b3a5d}
+  .opt,.pbtns button,.sortbtns button{position:relative;overflow:hidden;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+  .opt::after,.pbtns button::after,.sortbtns button::after{content:"";position:absolute;left:4%;right:4%;top:6%;height:38%;border-radius:999px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));pointer-events:none}
+  .opt .k{background:#fff;color:var(--navy)!important;text-shadow:none;font-weight:900;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .o0 .k{color:var(--a2)!important}.o1 .k{color:var(--b2)!important}.o2 .k{color:var(--c2)!important}.o3 .k{color:var(--d2)!important}
+  .opt.dim{opacity:.5;filter:saturate(.25) brightness(.85)}
+  .opt.win{transform:scale(1.04);outline:.6vh solid #fff;box-shadow:0 0 4vh rgba(255,255,255,.55)}
+  .opt .who{margin-left:auto;font-size:3.2vh;background:rgba(255,255,255,.9);border-radius:99px;padding:.2vh 1.2vh;text-shadow:none}
+  .opt .who:empty{display:none}
+  /* TV: topo enxuto, controles do mestre escondidos */
+  #host header{gap:2vw}
+  #host h1{font-size:3.6vh;white-space:nowrap;display:flex;align-items:center;gap:1vh;font-weight:900;letter-spacing:.01em}
+  #host h1 .lg{display:inline-flex;width:5vh;height:5vh;border-radius:50%;background:linear-gradient(180deg,#ffd257,var(--gold2));align-items:center;justify-content:center;font-size:3vh;box-shadow:0 .4vh 0 #b86a00}
+  #host h1 .tm{background:#fff;color:var(--bg2);border-radius:1vh;padding:.2vh 1.2vh;font-size:2.8vh}
+  #progress{font-size:2.8vh;background:rgba(10,42,92,.55);border:2px solid rgba(255,255,255,.25)}
+  #host .ctrl{position:fixed;right:1.4vw;bottom:1.6vh;z-index:30;flex-wrap:wrap;max-width:60vw;transition:opacity .3s,transform .3s}
+  #host .ctrl button,#host .ctrl label{padding:1vh 1.6vh;font-size:1.8vh}
+  body.idle #host .ctrl{opacity:0;transform:translateY(2vh);pointer-events:none}
+  body.lobbyview #host .ctrl{opacity:1!important;transform:none!important;pointer-events:auto!important}
+  body.lobbyview #host .ctrl #next{font-size:2.6vh;padding:1.4vh 3vh}
+  .stage{gap:2.6vh}
+  .big{text-shadow:0 .4vh 0 rgba(10,42,92,.35)}
+  /* pergunta num "telão" branco */
+  .qcard{background:#fff;color:var(--navy);border-radius:3vh;padding:3vh 5vh;max-width:86vw;font-size:5.4vh;font-weight:900;line-height:1.15;box-shadow:0 1.2vh 0 rgba(10,42,92,.35),0 2vh 5vh rgba(0,0,0,.25);border-bottom:1vh solid var(--gold);position:relative}
+  .qcard.sm{font-size:3.4vh;padding:1.6vh 4vh}
+  .timerrow{width:80vw}
+  .timer{flex:1;height:2.4vh;background:rgba(10,42,92,.45);box-shadow:inset 0 .3vh .6vh rgba(0,0,0,.3)}
+  .timer>div{background:linear-gradient(180deg,#ffd257,var(--gold2));border-radius:99px;transition:width .1s linear}
+  #secs{background:#fff;color:var(--navy);border-radius:50%;width:8vh;height:8vh;display:flex;align-items:center;justify-content:center;padding:0;font-size:4vh;box-shadow:0 .5vh 0 rgba(10,42,92,.35)}
+  #secs.hurry{background:var(--bad);color:#fff}
+  .powerbar{box-shadow:0 .5vh 0 #b86a00}
+  .chip{font-weight:700;border:2px solid transparent}
+  .chip.done{border-color:var(--ok);outline:0}
+  .rightans{box-shadow:0 .7vh 0 #7d9200;font-size:5vh}
+  /* abertura de rodada */
+  .splash{display:flex;flex-direction:column;align-items:center;gap:2vh;background:rgba(10,42,92,.35);border:3px solid rgba(255,255,255,.25);border-radius:4vh;padding:4vh 7vh;max-width:75vw;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  .splash .ic{font-size:13vh;line-height:1;filter:drop-shadow(0 1vh 0 rgba(0,0,0,.2))}
+  .splash .big{font-size:7.5vh}
+  .splash .mid{font-size:3.6vh;color:#fff;max-width:60vw}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+  /* sala de espera */
+  .lobby{display:grid;grid-template-columns:auto 1fr;gap:5vw;align-items:center;width:86vw}
+  .qrbox{background:#fff;color:var(--navy);border-radius:3vh;padding:3vh;display:flex;flex-direction:column;align-items:center;gap:1.4vh;box-shadow:0 1.2vh 0 rgba(10,42,92,.35)}
+  .qrbox #qr svg{width:36vh;height:36vh;padding:0}
+  .qrbox .t{font-size:3vh;font-weight:900}
+  .qrbox .room{font-size:2.4vh;font-weight:800}
+  .qrbox .room b{font-size:4.4vh;letter-spacing:.3vh;background:var(--gold);border-radius:1.2vh;padding:0 1.4vh;margin-left:.6vh}
+  .qrbox .u{font-size:1.7vh;color:#4a6285;max-width:36vh;word-break:break-all;text-align:center}
+  .lobby .who{display:flex;flex-direction:column;gap:2.4vh;align-items:flex-start;text-align:left}
+  .lobby .who .big{font-size:5.6vh}
+  .lobby .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.6vh;width:100%}
+  .pl{background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.3);border-radius:2vh;padding:1.4vh;display:flex;align-items:center;gap:1.2vh;font-size:2.8vh;font-weight:800;animation:pop .4s cubic-bezier(.2,1.6,.4,1);min-width:0}
+  .pl span{font-size:4.4vh}
+  .pl i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pl.empty{border-style:dashed;opacity:.35;justify-content:center}
+  /* Tetê maior e legível na TV */
+  #host-mascot svg{width:19vh;height:19vh}
+  #bubble{font-size:2.7vh;max-width:34vw;border-radius:2.4vh 2.4vh 2.4vh .6vh;padding:1.4vh 4.6vh 1.4vh 2vh;box-shadow:0 .6vh 0 rgba(10,42,92,.3)}
+  #bx{width:3.4vh;height:3.4vh;font-size:2.2vh;line-height:3.4vh}
+  #host.boardview #host-mascot svg{width:13vh;height:13vh}
+  #host.boardview #bubble{font-size:2.3vh;max-width:24vw}
+  /* tabuleiro: placar sem sair da tela */
+  .score.compact{width:64vw;margin:0 2vw 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));font-size:2.4vh}
+  .score.compact div span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score div{background:rgba(10,42,92,.45);border:1px solid rgba(255,255,255,.18)}
+  .score div:first-child{background:linear-gradient(180deg,#ffd257,var(--gold2));color:#2a1a00}
+  .breath{box-shadow:0 .5vh 0 #b86a00}
+  /* CELULAR */
+  #player .top{background:rgba(10,42,92,.55);border:1px solid rgba(255,255,255,.18)}
+  #pscore{background:var(--gold);color:#2a1a00;border-radius:99px;padding:2px 10px}
+  #pscore:empty{display:none}
+  .pcard{background:#fff;color:var(--navy);box-shadow:0 6px 0 rgba(10,42,92,.35),0 12px 28px rgba(0,0,0,.2);border-top:8px solid var(--bg2);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  .pcard .psub{color:#3d5578}
+  .pcard .pq{background:#eef3fb}
+  .pcard.pgood{background:#fff;border-top-color:var(--ok)} .pcard.pbad{background:#fff;border-top-color:var(--bad)}
+  .pcard.breathc{background:#fff;border-top-color:var(--gold)} .pcard.sent{background:#fff;border-top-color:var(--b)}
+  .pcard .gainbig{font-size:44px;font-weight:900;color:#6d8000}
+  .pcard .rankline{font-size:15px;font-weight:800;background:#eef3fb;border-radius:99px;padding:6px 14px}
+  .pbtns button{font-size:24px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+  .pbtns button b{display:inline-flex;width:48px;height:48px;border-radius:50%;background:#fff;align-items:center;justify-content:center;font-size:26px;text-shadow:none;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .pbtns .o0 b{color:var(--a2)}.pbtns .o1 b{color:var(--b2)}.pbtns .o2 b{color:var(--c2)}.pbtns .o3 b{color:var(--d2)}
+  .pbtns button:active{transform:translateY(4px) scale(.98);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .pq{box-shadow:0 4px 0 rgba(10,42,92,.3)}
+  .pchoice .msg{font-size:26px}
+  .pwopt{border:2px solid rgba(255,255,255,.25)}
+  .pwopt.help{box-shadow:0 5px 0 #7d9200}
+  .tgt button{background:rgba(255,255,255,.18)}
+  .ptimer{height:30px;background:rgba(10,42,92,.5)}
+  .ptimer>div{background:linear-gradient(180deg,#ffd257,var(--gold2));border-radius:99px}
+  .ptimer>span{text-shadow:0 1px 2px rgba(0,0,0,.4)}
+  /* entrada */
+  .join{display:flex;flex-direction:column;gap:14px;text-align:center}
+  .join .hi{font-size:30px;font-weight:900;line-height:1.1}
+  .join .hi small{display:block;font-size:16px;font-weight:700;color:var(--mut);margin-top:6px}
+  .join label{font-size:15px;font-weight:800;text-align:left;color:var(--mut)}
+  .join input{box-shadow:0 4px 0 rgba(10,42,92,.35);color:var(--navy);font-weight:800}
+  .avatars{grid-template-columns:repeat(4,1fr);gap:10px}
+  .avatars button{font-size:36px;padding:10px;border-radius:16px;background:rgba(255,255,255,.16);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .avatars button.sel{outline:0;background:#fff;box-shadow:0 0 0 4px var(--gold),0 4px 0 rgba(0,0,0,.2);transform:scale(1.06)}
+  /* painel do mestre */
+  #panel{max-width:1280px;margin:0 auto}
+  .pn-card{background:rgba(10,42,92,.5);border:1px solid rgba(255,255,255,.15)}
+  .pn-big{font-size:24px!important;padding:16px 30px!important}
+  label.btn{border-radius:14px;display:inline-flex;align-items:center;font-weight:700;cursor:pointer}
+  body.lobbyview .stage{padding-bottom:20vh}
+  .qrbox #qr svg{width:30vh;height:30vh}
+  .pbtns button::after,.sortbtns button::after{height:22px;top:8px}
+  #host:not(.boardview) .stage{padding-bottom:13vh}
+  .stage .players .chip{font-size:2.3vh;padding:.7vh 1.6vh}
+  .stage .players{gap:1vh;max-width:84vw}
+  .opt{min-height:9vh;padding:1.8vh 2.4vh}
+  #bubble{max-width:30vw}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -192,7 +323,7 @@
 <!-- ============ HOST ============ -->
 <div id="host" class="hidden">
   <header>
-    <h1>🕸️ Trilha do Saber TEIA</h1>
+    <h1><span class="lg">🕸️</span>Trilha do Saber <span class="tm">TEIA</span></h1>
     <div id="progress"></div>
     <div class="ctrl">
       <button class="btn sec" id="openpanel" title="Abre o painel do mestre numa nova janela">🎛️ Painel do mestre</button>
@@ -454,7 +585,11 @@ function startHost(){
     if (m.t==='join'){
       const p = players[m.pid] || (players[m.pid] = {score:0, cell:0});
       p.seen = Date.now();
-      p.pid = m.pid; p.name = String(m.name).slice(0,16); p.avatar = AVATARS.includes(m.avatar)?m.avatar:'🙂'; p.conn = conn; conn.pid = m.pid;
+      p.pid = m.pid; p.name = String(m.name).slice(0,16); p.conn = conn; conn.pid = m.pid;
+      const taken = Object.values(players).filter(x => x!==p).map(x => x.avatar);
+      let av = AVATARS.includes(m.avatar) ? m.avatar : '🙂';
+      if (taken.includes(av)) av = AVATARS.find(a => !taken.includes(a)) || av;
+      p.avatar = av;
       send(conn, {t:'me', name:p.name, avatar:p.avatar});
       if (steps[idx]?.kind==='lobby') show();
       sendPhase(conn);
@@ -536,6 +671,10 @@ function startHost(){
   const BOTN = ['Ana','Bruno','Carla','Diego','Elisa','Fábio','Gabi','Hugo','Iara','João','Kátia','Léo'];
   setTimeout(()=>{ for (let i=0;i<Math.min(demo,12);i++) onMsg({bot:true, from:'bot'+i}, {t:'join', pid:'bot'+i, name:BOTN[i], avatar:AVATARS[i]}); }, 300);
 
+  /* ---- controles do mestre: aparecem ao mexer o mouse ---- */
+  let idleT = null; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 2500); };
+  ['mousemove','pointerdown'].forEach(ev => document.addEventListener(ev, wake)); wake();
+
   /* ---- fluxo ---- */
   $('#next').onclick = next;
   document.addEventListener('keydown', e => { if (e.code==='Space' || e.code==='ArrowRight'){ e.preventDefault(); next(); } });
@@ -549,11 +688,11 @@ function startHost(){
   function show(){
     clearInterval(timerId);
     const s = steps[idx] || {kind:'lobby'};
-    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board' || s.kind==='breath');
+    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board' || s.kind==='breath'); document.body.classList.toggle('lobbyview', s.kind==='lobby');
     $('#progress').textContent = s.kind==='lobby' ? '' : stepLabel(s.kind==='reveal' ? steps[idx-1] : s);
     $('#next').textContent = s.kind==='lobby' ? 'Começar ▶' : s.kind==='podium' ? 'Fim' : 'Avançar ▶';
     if (s.kind==='lobby'){ say(LINES.lobby[0]); return lobby(st); }
-    if (s.kind==='intro'){ cur=null; say(pick(LINES.intro)); st.innerHTML = `<div class="big">${esc(s.title)}</div><div class="mid">${esc(s.intro||'')}</div>`; broadcastPhase(); return; }
+    if (s.kind==='intro'){ cur=null; say(pick(LINES.intro)); st.innerHTML = `<div class="splash"><div class="ic">${introIcon(s.title)}</div><div class="big">${esc(s.title)}</div><div class="mid">${esc(s.intro||'')}</div></div>`; broadcastPhase(); return; }
     if (s.kind==='bet'){ cur=null; say(pick(LINES.bet)); Object.values(players).forEach(p=>{p.bet=0;p.betDone=false;});
       st.innerHTML = `<div class="big">Façam suas apostas!</div><div class="mid">No celular, escolha quanto dos seus pontos quer arriscar.</div><div class="players" id="done"></div>`;
       broadcastPhase(); renderDone(pid=>players[pid].betDone); return; }
@@ -566,13 +705,17 @@ function startHost(){
     if (s.kind==='podium') return podium(st);
   }
 
+  function introIcon(t){ return /Final/.test(t) ? '🏆' : /Clássica/.test(t) ? '🎯' : /Dica/.test(t) ? '🔎' : /Linha do tempo/.test(t) ? '⏳' : /Puxa/.test(t) ? '🧵' : /pares/.test(t) ? '🔗' : /Isso ou aquilo/.test(t) ? '↔️' : /Mais ou menos/.test(t) ? '🎲' : '🎮'; }
   function lobby(st){
     const url = location.origin + location.pathname + '?join=' + code + (customBroker ? '&broker=' + encodeURIComponent(customBroker) : brokerIdx % BROKERS.length ? '&b=' + (brokerIdx % BROKERS.length) : '');
     const qr = qrcode(0,'M'); qr.addData(url); qr.make();
-    st.innerHTML = `<div class="mid">Aponte a câmera do celular para entrar</div>
-      <div id="qr">${qr.createSvgTag({scalable:true})}</div>
-      <div class="mid">ou acesse <b>${esc(url)}</b></div>
-      <div class="players">${Object.values(players).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)}</span>`).join('') || `<span class="mid">${netOk ? 'Aguardando jogadores…' : 'Ligando a conexão…'}</span>`}</div>`;
+    const list = Object.values(players), slots = Math.max(8, Math.ceil((list.length+1)/4)*4);
+    st.innerHTML = `<div class="lobby">
+      <div class="qrbox"><div class="t">📱 Aponte a câmera</div><div id="qr">${qr.createSvgTag({scalable:true})}</div>
+        <div class="room">Sala <b>${code}</b></div><div class="u">${esc(url.replace(/^https?:\/\//,''))}</div></div>
+      <div class="who"><div class="big">${list.length ? `${list.length} na trilha!` : 'Vem jogar!'}</div>
+        <div class="mid">${netOk ? (list.length ? 'Quem ainda não entrou: QR code aqui do lado 👈' : 'Aguardando jogadores…') : 'Ligando a conexão…'}</div>
+        <div class="grid">${list.map(p=>`<div class="pl"><span>${p.avatar}</span><i>${esc(p.name)}</i></div>`).join('')}${'<div class="pl empty">?</div>'.repeat(Math.max(0, slots-list.length))}</div></div></div>`;
   }
 
   function question(st, s){
@@ -589,14 +732,14 @@ function startHost(){
       cur.eligible.forEach(pid => cur.prankFor[pid] = pick(Object.keys(PRANKS)));
       const pt = cur.prepMs = cur.eligible.length ? PREP_MS : READY_MS; cur.prepEnd = Date.now() + pt;
       if (!cur.eligible.length) say(pick(['Leiam com calma... as opções já vêm!', 'Atenção na pergunta!', 'Valendo daqui a pouco!']));
-      else if (s.pk%3===0) say('Poder novo pra todo mundo! ⚡ Vale pelas próximas 3 perguntas. Use quando quiser!');
+      else if (s.pk%3===0) say('Poder novo pra todo mundo! ⚡ Use agora ou guarde para as próximas.');
       else if (pleft===1) say('Última chance de usar o poder deste bloco! ⚡');
       else say(pick(LINES.prep));
       st.innerHTML = `${type==='climb'?'<span class="tag">Escalada</span>':''}
-        ${cur.eligible.length ? `<div class="powerbar">⚡ Momento dos poderes <small>${pleft===1 ? 'última chance deste bloco' : `bloco de poder: ${4-pleft}ª de 3 perguntas`}</small></div>` : '<div class="powerbar soft">👀 Leia a pergunta</div>'}
-        <div class="big">${esc(q.q)}</div>
+        ${cur.eligible.length ? `<div class="powerbar">⚡ Hora do poder! <small>${pleft===1 ? 'última chance de usar' : 'use agora ou guarde'}</small></div>` : '<div class="powerbar soft">👀 Leia a pergunta</div>'}
+        <div class="qcard">${esc(q.q)}</div>
         <div class="timerrow"><div class="timer"><div id="bar"></div></div><span id="secs"></span></div>
-        ${cur.eligible.length ? '<div class="mid">Quem tem ⚡ decide no celular: usar agora ou guardar</div>' : ''}<div class="players" id="done"></div>`;
+        ${cur.eligible.length ? '<div class="mid">Escolha no celular: ajuda pra você ou pegadinha pra alguém</div>' : ''}<div class="players" id="done"></div>`;
       renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid)); broadcastPhase();
       timerId = setInterval(() => { const left = cur.prepEnd-Date.now(); tick(left, pt);
         if (left<=0 || (cur.eligible.length && cur.eligible.every(pid => cur.decided[pid] || !players[pid]))) openQuestion(); }, 100);
@@ -618,10 +761,10 @@ function startHost(){
     const st = $('#stage'); let html = '';
     if (type==='climb') html += '<span class="tag">Escalada</span>';
     if (type==='clues') html += `<div class="mid">Quem sou eu?</div><div class="clues" id="clues"></div>`;
-    else if (type==='sort') html += `<div class="big">${esc(q.title)}</div><div class="mid">${esc(q.left)} ⬅️ ou ➡️ ${esc(q.right)}? Jogue no celular!</div>`;
-    else if (type==='match') html += `<div class="big">${esc(q.title)}</div><div class="mid">Ligue os pares no celular!</div>`;
+    else if (type==='sort') html += `<div class="qcard">${esc(q.title)}</div><div class="mid">${esc(q.left)} ⬅️ ou ➡️ ${esc(q.right)}? Jogue no celular!</div>`;
+    else if (type==='match') html += `<div class="qcard">${esc(q.title)}</div><div class="mid">Ligue os pares no celular!</div>`;
     else if (type==='tap') html += `<div class="big">🧵 Puxa o fio!</div><div class="mid">Toque sem parar no celular!</div>`;
-    else html += `<div class="big">${esc(q.q)}</div>`;
+    else html += `<div class="qcard">${esc(q.q)}</div>`;
     if (q.options) html += `<div class="opts">${q.options.map((o,i)=>`<div class="opt o${i}"><span class="k">${LETTERS[i]}</span>${esc(o)}</div>`).join('')}</div>`;
     if (type==='estimate') html += `<div class="mid">Digite seu palpite no celular${q.unit?' ('+esc(q.unit)+')':''}</div>`;
     if (type==='timeline') html += `<div class="tl">${cur.shuffled.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
@@ -703,10 +846,10 @@ function startHost(){
     const {q, type, answers} = cur; const P = players;
     let html = '';
     if (q.options){
-      html += `<div class="mid">${type==='clues' ? 'Resposta' : esc(q.q)}</div><div class="rightans">✔ ${esc(q.options[q.answer])}</div>`;
+      html += `<div class="qcard sm">${type==='clues' ? 'Resposta' : esc(q.q)}</div>`;
       html += `<div class="opts">${q.options.map((o,i)=>{
         const who = Object.entries(answers).filter(([,a])=>a.v===i).map(([pid])=>P[pid]?.avatar||'').join(' ');
-        return `<div class="opt o${i} ${i===q.answer?'':'dim'}"><span class="k">${i===q.answer?'✔':LETTERS[i]}</span>${esc(o)} <span style="margin-left:auto">${who}</span></div>`;}).join('')}</div>`;
+        return `<div class="opt o${i} ${i===q.answer?'win':'dim'}"><span class="k">${i===q.answer?'✔':LETTERS[i]}</span>${esc(o)} <span class="who">${who}</span></div>`;}).join('')}</div>`;
     }
     if (type==='estimate'){
       html += `<div class="mid">${esc(q.q)}</div><div class="big">Resposta: ${esc(Number(q.answer).toLocaleString('pt-BR',{useGrouping: !!q.unit}))} ${esc(q.unit||'')}</div>
@@ -789,7 +932,8 @@ function startHost(){
     for (const [c,ps] of Object.entries(byCell)){ const [x,y]=cellXY(+c);
       const n = ps.length, r = n>1 ? 26+4*n : 0, fs = n>4 ? 30 : 42;
       ps.forEach((p,k)=>{ const a = -Math.PI/2 + k*(2*Math.PI/n);
-        svg+=`<text x="${x+r*Math.cos(a)}" y="${y+r*Math.sin(a)+fs/3}" text-anchor="middle" font-size="${fs}">${p.avatar}</text>`; }); }
+        const px = x+r*Math.cos(a), py = y+r*Math.sin(a);
+        svg+=`<circle cx="${px}" cy="${py}" r="${fs*.62}" fill="#fff" stroke="#f39200" stroke-width="3"/><text x="${px}" y="${py+fs/3}" text-anchor="middle" font-size="${fs*.85}">${p.avatar}</text>`; }); }
     svg += `</svg>`;
     st.innerHTML = (breath ? `<div class="breath"><b>☕ Hora do respiro!</b> <span>${nextIntro?.kind==='intro' ? 'A seguir: ' + esc(nextIntro.title) : 'A seguir: mais perguntas'}</span></div>` : '') + `<div class="mid">⭐ = +300 pontos · 🔥 = pontos em dobro na próxima · 1 casa = ${PTS_PER_CELL} pontos</div><div class="board">${svg}</div>
       <div class="score compact">${ranking().map((p,i)=>`<div><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score}</b></div>`).join('')}</div>`;
@@ -922,10 +1066,12 @@ function startPlayer(code){
 
   function joinForm(){
     let avatar = me?.avatar || pick(AVATARS);
-    v.innerHTML = `<div class="msg">Entrar no jogo</div>
-      <input id="nm" maxlength="16" placeholder="Seu nome" value="${esc(me?.name||'')}">
+    v.innerHTML = `<div class="join"><div class="hi">Bem-vindo à Trilha! 🕸️<small>Sala ${esc(code)} · olhe a TV durante o jogo</small></div>
+      <label for="nm">1. Como quer ser chamado?</label>
+      <input id="nm" maxlength="16" placeholder="Seu nome" autocomplete="off" value="${esc(me?.name||'')}">
+      <label>2. Escolha seu bicho</label>
       <div class="avatars">${AVATARS.map(a=>`<button data-a="${a}" class="${a===avatar?'sel':''}">${a}</button>`).join('')}</div>
-      <button class="btn" id="go">Entrar</button>`;
+      <button class="btn bigbtn" id="go">Entrar no jogo ▶</button></div>`;
     v.querySelectorAll('.avatars button').forEach(b => b.onclick = () => { avatar=b.dataset.a; v.querySelectorAll('.avatars button').forEach(x=>x.classList.toggle('sel',x===b)); });
     $('#go').onclick = () => { const name = $('#nm').value.trim(); if(!name) return $('#nm').focus();
       me = {name, avatar}; localStorage.setItem('trilha-me', JSON.stringify(me)); keepAwake(); connect(); };
@@ -945,8 +1091,8 @@ function startPlayer(code){
   }
   function badge(pw){
     const b = $('#ppow'); if (!pw) return;
-    if (pw.left) { b.textContent = `⚡ poder · ${pw.left===1 ? 'última pergunta' : 'vale ' + pw.left + ' perguntas'}`; b.className = 'on'; }
-    else if (pw.next) { b.textContent = `⚡ usado · novo em ${pw.next} pergunta(s)`; b.className = ''; }
+    if (pw.left) { b.textContent = `⚡ Você tem 1 poder · ${pw.left===1 ? 'última chance' : 'use em até ' + pw.left + ' perguntas'}`; b.className = 'on'; }
+    else if (pw.next) { b.textContent = `⚡ Poder usado · outro em ${pw.next} pergunta${pw.next>1?'s':''}`; b.className = ''; }
     else { b.textContent = ''; b.className = ''; }
   }
   let wakeLock = null;
@@ -1001,7 +1147,7 @@ function startPlayer(code){
   }
 
   function onMsg(m){
-    if (m.t==='me'){ joined = true; $('#pme').textContent = m.avatar + ' ' + m.name; return; }
+    if (m.t==='me'){ joined = true; $('#pme').textContent = m.avatar + ' ' + m.name; if (me && me.avatar!==m.avatar){ me.avatar = m.avatar; localStorage.setItem('trilha-me', JSON.stringify(me)); } return; }
     if (m.t==='kicked'){ joined = true; clearInterval(joinTimer); client.end(true); return wait('Você foi removido do jogo pelo mestre.'); }
     if (m.t!=='phase') return;
     const sameQ = qid === m.qid; joined = true; qid = m.qid;
@@ -1018,8 +1164,11 @@ function startPlayer(code){
     if (m.kind==='reveal'){
       if (sameQ && document.querySelector('.pcard.revealed')) return;
       if (m.gain>0) buzz([40,40,40]);
-      card(m.gain>0 ? '🎉' : m.gain<0 ? '😬' : '😅', m.gain>0 ? `+${m.gain.toLocaleString('pt-BR')} pontos${m.doubled?' (x2 🔥)':''}` : m.gain<0 ? `${m.gain.toLocaleString('pt-BR')} pontos` : 'Não foi dessa vez',
-        (m.right ? 'Resposta certa: ' + m.right + '. ' : '') + pos, (m.gain>0 ? 'pgood' : 'pbad') + ' revealed');
+      card(m.gain>0 ? '🎉' : m.gain<0 ? '😬' : '💪', m.gain>0 ? 'Mandou bem!' : m.gain<0 ? 'A aposta não deu' : 'Não foi dessa vez',
+        (m.right ? 'Resposta certa: ' + m.right : '') + (m.gain<=0 ? (m.right ? '. ' : '') + 'Bora recuperar na próxima!' : ''), (m.gain>0 ? 'pgood' : 'pbad') + ' revealed');
+      const pc = v.querySelector('.pcard');
+      if (m.gain) pc.querySelector('.msg').insertAdjacentHTML('beforebegin', `<div class="gainbig" style="${m.gain<0?'color:#c2412b':''}">${m.gain>0?'+':''}${m.gain.toLocaleString('pt-BR')}${m.doubled?' 🔥x2':''}</div>`);
+      if (m.rank) pc.insertAdjacentHTML('beforeend', `<div class="rankline">🏅 ${m.rank}º de ${m.total} · ${m.score.toLocaleString('pt-BR')} pts</div>`);
       return;
     }
     if (m.kind==='bet'){
