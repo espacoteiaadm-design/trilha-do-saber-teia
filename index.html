@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Trilha do Saber TEIA</title>
-<script src="lib/peerjs.min.js"></script>
+<script src="lib/mqtt.min.js"></script>
 <script src="lib/qrcode.js"></script>
 <style>
   :root{--bg:#005ca9;--bg2:#251eec;--card:rgba(255,255,255,.14);--ink:#fff;--mut:#d0e0e3;--acc:#f9b000;--ok:#afca0b;--bad:#ee765e;
@@ -108,6 +108,39 @@
   .mcols button{background:var(--card);color:#fff;font-size:16px;padding:12px 8px;min-height:54px}
   .mcols button.sel{outline:3px solid var(--acc)}
   .mcols button.done{opacity:.4}
+  /* respiro */
+  .breath{background:var(--acc);color:#1a1a1a;border-radius:16px;padding:1.2vh 3vh;font-size:3.4vh;display:flex;gap:2vw;align-items:center}
+  .breath span{font-size:2.6vh}
+  body.haspanel #host .ctrl > :not(#fs){display:none}
+  body.haspanel #fs{opacity:.35}
+  #pnet{font-size:14px}
+  /* painel do mestre */
+  #panel{min-height:100%;padding:18px 24px;display:flex;flex-direction:column;gap:14px;font-size:16px}
+  #panel header{display:flex;flex-direction:column;gap:4px}
+  #panel h1{margin:0;font-size:26px}
+  #pn-status{color:var(--mut);font-size:14px}
+  #pn-status .lnk{word-break:break-all}
+  .pn-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:start}
+  .pn-card{background:rgba(0,0,0,.22);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .pn-lbl{font-size:20px;font-weight:800}
+  .pn-time{background:var(--acc);color:#1a1a1a;border-radius:99px;padding:2px 10px;font-size:15px}
+  .pn-q{font-size:18px}
+  .pn-a{font-size:18px;font-weight:800;color:#1a1a1a;background:var(--ok);border-radius:10px;padding:8px 12px}
+  .pn-src{font-size:13px;color:var(--mut)}
+  .pn-next{font-size:14px;color:var(--mut)}
+  .pn-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .pn-btns .btn{padding:10px 14px;font-size:15px}
+  .pn-big{font-size:20px!important;padding:14px 22px!important}
+  #pn-say{flex:1;font:inherit;padding:10px;border-radius:10px;border:0}
+  .pn-tab{width:100%;border-collapse:collapse;font-size:15px}
+  .pn-tab th{text-align:left;color:var(--mut);font-weight:600;padding:4px 6px}
+  .pn-tab td{padding:6px;border-top:1px solid rgba(255,255,255,.12)}
+  .pn-tab tr.off td{opacity:.6}
+  .pn-tab .num{text-align:right;font-weight:800}
+  .pn-tab .acts{white-space:nowrap;text-align:right}
+  .pn-tab .acts button{padding:4px 8px;font-size:13px;border-radius:8px;background:var(--card);color:#fff;margin-left:3px}
+  .pn-tab .acts .kick{background:var(--bad)}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
   .tag{display:inline-block;background:var(--acc);color:#1a1a1a;border-radius:99px;padding:.4vh 1.6vh;font-size:2.4vh;font-weight:800}
 </style>
 </head>
@@ -118,6 +151,8 @@
   <header>
     <h1>🕸️ Trilha do Saber TEIA</h1>
     <div class="ctrl">
+      <button class="btn sec" id="openpanel" title="Abre o painel do mestre numa nova janela">🎛️ Painel do mestre</button>
+      <button class="btn sec" id="fs" title="Tela cheia (use na janela que vai para a TV)">⛶ Tela cheia</button>
       <button class="btn sec" id="voice" title="Voz do apresentador">🔇 Voz</button>
       <label class="btn sec" style="padding:10px 16px">Carregar perguntas<input id="file" type="file" accept=".json" class="hidden"></label>
       <button class="btn" id="next">Começar ▶</button>
@@ -138,9 +173,35 @@
   </svg><div id="bubble" class="empty"><span id="btext"></span><button id="bx" title="Fechar balão (clique na Tetê para reabrir)" aria-label="Fechar balão">×</button></div></div>
 </div>
 
+<!-- ============ PAINEL DO MESTRE ============ -->
+<div id="panel" class="hidden">
+  <header><h1>🎛️ Painel do mestre</h1><div id="pn-status">Procurando o tabuleiro…</div></header>
+  <div class="pn-grid">
+    <section class="pn-card">
+      <div id="pn-step"></div>
+      <div class="pn-btns">
+        <button class="btn pn-big" id="pn-next" data-cmd="next">Avançar ▶</button>
+        <button class="btn sec" data-cmd="skip" title="Pula a pergunta atual sem dar pontos">⏭ Pular pergunta</button>
+        <button class="btn sec" data-cmd="breath" title="Coloca uma tela de respiro logo depois da tela atual">☕ Respiro agora</button>
+      </div>
+      <div class="pn-btns">
+        <button class="btn sec" id="pn-voice" data-cmd="voice">🔇 Voz</button>
+        <button class="btn sec" id="pn-bubble" data-cmd="bubble">💬 Balão</button>
+        <label class="btn sec">📂 Carregar perguntas<input id="pn-file" type="file" accept=".json" class="hidden"></label>
+      </div>
+      <div class="pn-btns"><input id="pn-say" maxlength="200" placeholder="Fazer a Tetê falar algo na TV…"><button class="btn sec" id="pn-sayb">💬 Falar</button></div>
+      <div class="pn-src">Atalho: barra de espaço = Avançar (com esta janela em foco).</div>
+    </section>
+    <section class="pn-card">
+      <div class="pn-lbl">Jogadores <span id="pn-count" class="pn-src"></span></div>
+      <table class="pn-tab"><thead><tr><th></th><th>Nome</th><th>Conexão</th><th>Resp.</th><th class="num">Pontos</th><th></th></tr></thead><tbody id="pn-players"></tbody></table>
+    </section>
+  </div>
+</div>
+
 <!-- ============ PLAYER ============ -->
 <div id="player" class="hidden">
-  <div class="top"><span id="pme"></span><span id="pscore"></span></div>
+  <div class="top"><span id="pme"></span><span><span id="pscore"></span> <span id="pnet">🟠</span></span></div>
   <div class="center" id="pview"></div>
 </div>
 
@@ -150,7 +211,9 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AVATARS = ['🦊','🐼','🐸','🦁','🐙','🦄','🐧','🐢','🦉','🐝','🐳','🦖'];
 const LETTERS = ['A','B','C','D'];
-const PREFIX = 'trilhateia-';
+/* Conexão: retransmissor MQTT público por WebSocket seguro (funciona em Wi-Fi e 4G, sem P2P) */
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+const TOPIC = c => 'trilhadosaberteia/v3/' + c;
 const params = new URLSearchParams(location.search);
 const pick = a => a[Math.floor(Math.random()*a.length)];
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
@@ -218,6 +281,7 @@ function startHost(){
       u.lang = 'pt-BR'; const v = speechSynthesis.getVoices().find(v=>v.lang && v.lang.startsWith('pt')); if (v) u.voice = v; u.rate = 1.05; speechSynthesis.speak(u);
     }
   }
+  const BREATH = ['Respiro! Aproveita pra pegar um pão de alho. 🥖', 'Hidrata, gente! Água conta ponto pra saúde. 💧', 'Pausa estratégica: estica as pernas e volta pra trilha!', 'Respira... A próxima vem com tudo! 😄', 'Pausa pro churrasco! Quando o mestre mandar, a gente volta.'];
   const LINES = {
     lobby: ['Oi, eu sou a Tetê! Aponta a câmera pro QR code e vem jogar!'],
     intro: ['Atenção, atenção!', 'Lá vem rodada nova!', 'Respira fundo que agora é sério... mais ou menos.'],
@@ -253,7 +317,6 @@ function startHost(){
       qs.forEach((q,qi) => {
         steps.push({kind:'q', type, q});
         steps.push({kind:'reveal'});
-        if (qi % 2 === 1 || qi === qs.length-1) steps.push({kind:'board'});
       });
     };
     const addMini = t => {
@@ -282,6 +345,14 @@ function startHost(){
       cl.slice(classicN*2).forEach(q => { steps.push({kind:'q', type:'climb', q}); steps.push({kind:'climb'}); });
     }
     steps.push({kind:'podium'});
+    // Tela de respiro a cada 3 perguntas (fora da final) e antes da final
+    const every = Number(params.get('respiro')) || 3; let nq = 0;
+    for (let i=0; i<steps.length; i++){
+      const s = steps[i];
+      if (s.kind==='q' && s.type!=='climb' && s.type!=='final' && ++nq % every === 0 && steps[i+1]?.kind==='reveal') steps.splice(i+2, 0, {kind:'breath'});
+      if (s.kind==='intro' && /^Final/.test(s.title) && steps[i-1]?.kind!=='breath'){ steps.splice(i, 0, {kind:'breath'}); i++; }
+    }
+    // no fim da final de aposta, o tabuleiro continua
   }
   buildSteps();
 
@@ -294,15 +365,37 @@ function startHost(){
   function convertOld(d){ const b = {}; d.rounds.forEach(r => (b[r.type]=b[r.type]||[]).push(...r.questions)); return b; }
 
   /* ---- rede ---- */
-  const peer = new Peer(PREFIX + code);
-  peer.on('open', () => show());
-  peer.on('error', err => say('Ops, erro de conexão: ' + err.type));
-  peer.on('connection', conn => { conn.on('data', m => onMsg(conn, m)); });
+  const customBroker = params.get('broker');
+  let bus = null, brokerIdx = Number(params.get('b'))||0, netOk = false;
+  const conns = {};
+  function connectBus(){
+    const url = customBroker || BROKERS[brokerIdx % BROKERS.length];
+    const client = mqtt.connect(url, {clientId:'h'+code+Math.random().toString(36).slice(2,8), connectTimeout:7000, reconnectPeriod:2000, keepalive:20, clean:true});
+    bus = client; let first = false;
+    const fail = setTimeout(() => { if (!first && !customBroker){ client.end(true); brokerIdx++; say('Trocando de servidor de conexão…'); connectBus(); } }, 9000);
+    client.on('connect', () => {
+      first = true; clearTimeout(fail); netOk = true;
+      client.subscribe(TOPIC(code)+'/h', {qos:1});
+      if (steps[idx]?.kind==='lobby') show();
+    });
+    client.on('offline', () => { netOk = false; });
+    client.on('message', (t, buf) => {
+      let m; try { m = JSON.parse(buf.toString()); } catch(e){ return; }
+      if (!m || typeof m.from!=='string' || m.from.length>40) return;
+      const c = conns[m.from] || (conns[m.from] = {from:m.from, open:true, send: x => bus.publish(TOPIC(code)+'/p/'+m.from, JSON.stringify(x), {qos:1})});
+      if (players[m.from]){ players[m.from].seen = Date.now(); c.pid = m.from; }
+      if (m.t==='ping') return;
+      if (kicked.has(m.from)) return c.send({t:'kicked'});
+      onMsg(c, m);
+    });
+  }
+  const kicked = new Set();
   function send(conn, m){ try{ conn.open && conn.send(m); }catch(e){} }
 
   function onMsg(conn, m){
     if (m.t==='join'){
       const p = players[m.pid] || (players[m.pid] = {score:0, cell:0});
+      p.seen = Date.now();
       p.pid = m.pid; p.name = String(m.name).slice(0,16); p.avatar = AVATARS.includes(m.avatar)?m.avatar:'🙂'; p.conn = conn; conn.pid = m.pid;
       send(conn, {t:'me', name:p.name, avatar:p.avatar});
       if (steps[idx]?.kind==='lobby') show();
@@ -319,6 +412,7 @@ function startHost(){
       cur.answers[conn.pid] = {v:m.v, at:Date.now(), clue:cur.clue||0};
       renderDone(pid => cur.answers[pid]!==undefined);
       if (Object.keys(cur.answers).length >= Object.keys(players).length) closeQuestion();
+      pushPanel();
     } else if (m.t==='bet'){
       const p = players[conn.pid]; p.bet = Math.max(0, Math.min(Math.round(Number(m.v)||0), Math.max(p.score,0))); p.betDone = true;
       renderDone(pid => players[pid].betDone);
@@ -346,7 +440,7 @@ function startHost(){
     }
     if (s.kind==='bet') ph.max = Math.max(p?p.score:0,0);
     if (s.kind==='reveal' || s.kind==='climb') ph.gain = p ? (p.lastGain||0) : 0;
-    if (s.kind==='podium') ph.rank = ranking().findIndex(x=>x===p)+1;
+    if (s.kind==='podium' || s.kind==='breath') ph.rank = ranking().findIndex(x=>x===p)+1;
     if (conn.bot) return botAct(conn, ph);
     send(conn, ph);
   }
@@ -374,7 +468,7 @@ function startHost(){
   }
   const demo = Number(params.get('demo'))||0;
   const BOTN = ['Ana','Bruno','Carla','Diego','Elisa','Fábio','Gabi','Hugo','Iara','João','Kátia','Léo'];
-  setTimeout(()=>{ for (let i=0;i<Math.min(demo,12);i++) onMsg({bot:true}, {t:'join', pid:'bot'+i, name:BOTN[i], avatar:AVATARS[i]}); }, 300);
+  setTimeout(()=>{ for (let i=0;i<Math.min(demo,12);i++) onMsg({bot:true, from:'bot'+i}, {t:'join', pid:'bot'+i, name:BOTN[i], avatar:AVATARS[i]}); }, 300);
 
   /* ---- fluxo ---- */
   $('#next').onclick = next;
@@ -389,7 +483,7 @@ function startHost(){
   function show(){
     clearInterval(timerId);
     const s = steps[idx] || {kind:'lobby'};
-    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board');
+    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board' || s.kind==='breath');
     $('#next').textContent = s.kind==='lobby' ? 'Começar ▶' : s.kind==='podium' ? 'Fim' : 'Avançar ▶';
     if (s.kind==='lobby'){ say(LINES.lobby[0]); return lobby(st); }
     if (s.kind==='intro'){ cur=null; say(pick(LINES.intro)); st.innerHTML = `<div class="big">${esc(s.title)}</div><div class="mid">${esc(s.intro||'')}</div>`; broadcastPhase(); return; }
@@ -399,18 +493,19 @@ function startHost(){
     if (s.kind==='q') return question(st, s);
     if (s.kind==='reveal') return reveal(st);
     if (s.kind==='board') return board(st);
+    if (s.kind==='breath') return board(st, true);
     if (s.kind==='climbstart') return climbStart(st);
     if (s.kind==='climb') return climbShow(st);
     if (s.kind==='podium') return podium(st);
   }
 
   function lobby(st){
-    const url = location.origin + location.pathname + '?join=' + code;
+    const url = location.origin + location.pathname + '?join=' + code + (customBroker ? '&broker=' + encodeURIComponent(customBroker) : brokerIdx % BROKERS.length ? '&b=' + (brokerIdx % BROKERS.length) : '');
     const qr = qrcode(0,'M'); qr.addData(url); qr.make();
     st.innerHTML = `<div class="mid">Aponte a câmera do celular para entrar</div>
       <div id="qr">${qr.createSvgTag({scalable:true})}</div>
       <div class="mid">ou acesse <b>${esc(url)}</b></div>
-      <div class="players">${Object.values(players).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)}</span>`).join('') || '<span class="mid">Aguardando jogadores…</span>'}</div>`;
+      <div class="players">${Object.values(players).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)}</span>`).join('') || `<span class="mid">${netOk ? 'Aguardando jogadores…' : 'Ligando a conexão…'}</span>`}</div>`;
   }
 
   const hasPowers = t => t==='classic' || t==='climb';
@@ -590,7 +685,7 @@ function startHost(){
   const SPECIAL = {5:'⭐',11:'🔥',17:'⭐',23:'🔥',29:'🏁'};
   const cellOf = p => Math.min(CELLS-1, Math.max(0, Math.floor(p.score/PTS_PER_CELL)));
   function cellXY(i){ const cols=10, row=Math.floor(i/cols), c=i%cols, col=row%2? cols-1-c : c; return [60+col*98, 60+row*120]; }
-  function board(st){
+  function board(st, breath){
     cur = null; const notes = [];
     Object.values(players).forEach(p => {
       const from = p.cell||0, to = cellOf(p); p.hit = p.hit || {};
@@ -601,7 +696,9 @@ function startHost(){
       }
       p.cell = cellOf(p);
     });
-    say(notes.length ? notes.join(' ') : pick(['Olha como está a trilha!', 'A disputa está acirrada!', 'Quem vai alcançar a bandeira?']));
+    const nextIntro = steps.slice(idx+1).find(x=>x.kind==='intro' || x.kind==='q');
+    if (breath) say(notes.length ? notes.join(' ') : pick(BREATH));
+    else say(notes.length ? notes.join(' ') : pick(['Olha como está a trilha!', 'A disputa está acirrada!', 'Quem vai alcançar a bandeira?']));
     let svg = `<svg viewBox="-40 -40 1120 460">`;
     for (let i=0;i<CELLS-1;i++){ const [x1,y1]=cellXY(i),[x2,y2]=cellXY(i+1); svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f9b000" stroke-opacity=".5" stroke-width="10"/>`; }
     for (let i=0;i<CELLS;i++){ const [x,y]=cellXY(i);
@@ -614,7 +711,7 @@ function startHost(){
       ps.forEach((p,k)=>{ const a = -Math.PI/2 + k*(2*Math.PI/n);
         svg+=`<text x="${x+r*Math.cos(a)}" y="${y+r*Math.sin(a)+fs/3}" text-anchor="middle" font-size="${fs}">${p.avatar}</text>`; }); }
     svg += `</svg>`;
-    st.innerHTML = `<div class="mid">⭐ = +300 pontos · 🔥 = pontos em dobro na próxima · 1 casa = ${PTS_PER_CELL} pontos</div><div class="board">${svg}</div>
+    st.innerHTML = (breath ? `<div class="breath"><b>☕ Hora do respiro!</b> <span>${nextIntro?.kind==='intro' ? 'A seguir: ' + esc(nextIntro.title) : 'A seguir: mais perguntas'}</span></div>` : '') + `<div class="mid">⭐ = +300 pontos · 🔥 = pontos em dobro na próxima · 1 casa = ${PTS_PER_CELL} pontos</div><div class="board">${svg}</div>
       <div class="score compact">${ranking().map((p,i)=>`<div><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score}</b></div>`).join('')}</div>`;
     broadcastPhase();
   }
@@ -626,7 +723,110 @@ function startHost(){
     broadcastPhase();
   }
 
+  /* ---- Painel do mestre (outra janela, mesmo navegador) ---- */
+  const chan = 'BroadcastChannel' in window ? new BroadcastChannel('trilha-painel-' + code) : null;
+  let panelSeen = 0;
+  $('#openpanel').onclick = () => {
+    const w = window.open(location.pathname + '?painel=' + code, 'trilha-painel-' + code, 'popup,width=1100,height=760');
+    if (!w) say('O navegador bloqueou a janela. Permita pop-ups para este site e tente de novo.');
+  };
+  $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
+  function stepLabel(s){
+    if (!s) return '';
+    if (s.kind==='q'){ const n = steps.slice(0, steps.indexOf(s)+1).filter(x=>x.kind==='q').length, tot = steps.filter(x=>x.kind==='q').length;
+      return `Pergunta ${n}/${tot} · ${({classic:'Clássica',climb:'Escalada',final:'Final',estimate:'Mais ou menos',clues:'Dica a dica',timeline:'Linha do tempo',sort:'Isso ou aquilo',match:'Liga os pares',tap:'Puxa o fio'})[s.type]||s.type}`; }
+    return ({lobby:'Sala de espera', intro:s.title, reveal:'Resposta', board:'Tabuleiro', breath:'☕ Respiro', bet:'Apostas', climbstart:'Escalada: largada', climb:'Escalada: resultado', podium:'Pódio'})[s.kind] || s.kind;
+  }
+  function answerText(q, type){
+    if (!q) return '';
+    if (q.options) return q.options[q.answer];
+    if (type==='estimate') return String(q.answer) + (q.unit ? ' ' + q.unit : '');
+    if (type==='timeline') return q.items.join(' → ');
+    if (type==='sort') return q.items.map(x=>`${x[0]}: ${x[1] ? q.right : q.left}`).join(' · ');
+    if (type==='match') return q.pairs.map(x=>x.join(' = ')).join(' · ');
+    return '';
+  }
+  function pushPanel(){
+    if (!chan) return;
+    const s = steps[idx] || {kind:'lobby'};
+    const doneTest = cur && cur.stage==='prep' ? (pid=>!!cur.powers[pid]) : cur && cur.stage==='open' ? (pid=>cur.answers[pid]!==undefined) : s.kind==='bet' ? (pid=>players[pid].betDone) : null;
+    let toBreath = 0; for (let i=idx+1; i<steps.length; i++){ if (steps[i].kind==='breath') break; if (steps[i].kind==='q') toBreath++; }
+    chan.postMessage({t:'state', code, netOk, joinUrl: location.origin + location.pathname + '?join=' + code + (customBroker ? '&broker=' + encodeURIComponent(customBroker) : brokerIdx % BROKERS.length ? '&b=' + (brokerIdx % BROKERS.length) : ''),
+      idx, total: steps.length, kind: s.kind, label: stepLabel(s), stage: cur ? cur.stage : null,
+      q: cur ? (cur.q.q || cur.q.title || (cur.type==='clues' ? 'Quem sou eu? ' + cur.q.clues.join(' / ') : '')) : '',
+      answer: cur ? answerText(cur.q, cur.type) : '', source: cur ? (cur.q.source||'') : '',
+      left: cur && cur.stage==='open' ? Math.max(0, Math.ceil((deadline-Date.now())/1000)) : null,
+      toBreath, bankN: Object.values(bank).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0), voiceOn, bubbleOff,
+      next: steps.slice(idx+1, idx+5).map(stepLabel),
+      players: ranking().map(p => ({pid:p.pid, name:p.name, avatar:p.avatar, score:p.score, bot: p.pid.startsWith('bot'),
+        online: p.pid.startsWith('bot') || Date.now()-(p.seen||0) < 15000, done: doneTest ? doneTest(p.pid) : null}))});
+  }
+  setInterval(pushPanel, 700);
+  function skip(){
+    clearInterval(timerId);
+    if (steps[idx]?.kind==='q'){ cur = null; idx += (steps[idx+1] && ['reveal','climb'].includes(steps[idx+1].kind)) ? 2 : 1; show(); }
+    else next();
+  }
+  if (chan) chan.onmessage = e => {
+    const m = e.data || {}; panelSeen = Date.now(); document.body.classList.add('haspanel');
+    if (m.cmd==='hello') return pushPanel();
+    if (m.cmd==='next') next();
+    if (m.cmd==='skip') skip();
+    if (m.cmd==='breath'){ if (steps[idx+1]?.kind!=='breath') steps.splice(idx+1, 0, {kind:'breath'}); say('Pedido de respiro anotado! Vem logo depois desta tela.'); }
+    if (m.cmd==='adj' && players[m.pid]){ players[m.pid].score += Number(m.d)||0; const p = players[m.pid]; p.conn && sendPhase(p.conn); }
+    if (m.cmd==='kick' && players[m.pid]){ const p = players[m.pid]; kicked.add(m.pid); p.conn && send(p.conn, {t:'kicked'}); delete players[m.pid]; if (steps[idx]?.kind==='lobby') show(); }
+    if (m.cmd==='voice') $('#voice').click();
+    if (m.cmd==='bubble'){ bubbleOff = !bubbleOff; $('#bubble').classList.toggle('off', bubbleOff); }
+    if (m.cmd==='say' && m.text) say(String(m.text).slice(0,200));
+    if (m.cmd==='bank'){ try { const d = JSON.parse(m.data); bank = d.rounds ? convertOld(d) : d; buildSteps(); idx = 0; show();
+      say(`Banco carregado: ${Object.values(bank).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0)} perguntas!`); } catch(err){ say('Arquivo inválido: ' + err.message); } }
+    pushPanel();
+  };
+  setInterval(() => { if (Date.now()-panelSeen > 5000) document.body.classList.remove('haspanel'); }, 2000);
+
+  connectBus();
   show();
+}
+
+/* =========================================================
+   PAINEL DO MESTRE (notebook)
+   ========================================================= */
+function startPanel(code){
+  $('#panel').classList.remove('hidden');
+  document.title = 'Painel do mestre · Trilha do Saber TEIA';
+  const chan = new BroadcastChannel('trilha-painel-' + code);
+  const post = m => chan.postMessage(m);
+  let last = 0, st = null;
+  chan.onmessage = e => { if (e.data?.t!=='state') return; st = e.data; last = Date.now(); render(); };
+  setInterval(() => { post({cmd:'hello'}); if (Date.now()-last > 4000) $('#pn-status').innerHTML = '<span class="bad">● Sem sinal do tabuleiro.</span> Deixe a janela do tabuleiro aberta neste mesmo navegador.'; }, 1500);
+  post({cmd:'hello'});
+  document.querySelectorAll('[data-cmd]').forEach(b => b.onclick = () => post({cmd:b.dataset.cmd}));
+  $('#pn-file').onchange = async e => { post({cmd:'bank', data: await e.target.files[0].text()}); e.target.value=''; };
+  $('#pn-sayb').onclick = () => { const t = $('#pn-say').value.trim(); if (t){ post({cmd:'say', text:t}); $('#pn-say').value=''; } };
+  document.addEventListener('keydown', e => { if (e.target.tagName==='INPUT') return; if (e.code==='Space' || e.code==='ArrowRight'){ e.preventDefault(); post({cmd:'next'}); } });
+  function render(){
+    const s = st;
+    $('#pn-status').innerHTML = `${s.netOk ? '<span class="ok">● Conexão dos celulares ok</span>' : '<span class="bad">● Ligando a conexão dos celulares…</span>'} · Sala <b>${esc(s.code)}</b> · ${s.bankN} perguntas no banco · <span class="lnk">${esc(s.joinUrl)}</span>`;
+    $('#pn-step').innerHTML = `<div class="pn-lbl">${esc(s.label)}${s.left!==null ? ` <span class="pn-time">⏱ ${s.left}s</span>` : ''}${s.stage==='prep' ? ' <span class="pn-time">⚡ poderes</span>' : ''}</div>
+      ${s.q ? `<div class="pn-q">${esc(s.q)}</div>` : ''}
+      ${s.answer ? `<div class="pn-a">✅ ${esc(s.answer)}</div>` : ''}
+      ${s.source ? `<div class="pn-src">Fonte: ${esc(s.source)}</div>` : ''}
+      <div class="pn-src">Etapa ${s.idx+1} de ${s.total} · ${s.toBreath ? `respiro em ${s.toBreath} pergunta(s)` : 'sem respiro até o fim'}</div>
+      <div class="pn-next">A seguir: ${s.next.map(esc).join(' → ') || 'fim'}</div>`;
+    const done = s.players.filter(p=>p.done).length;
+    $('#pn-count').textContent = `${s.players.length} jogador(es)` + (s.players.some(p=>p.done!==null) ? ` · ${done} responderam` : '');
+    $('#pn-players').innerHTML = s.players.map((p,i) => `<tr class="${p.online?'':'off'}">
+      <td>${i+1}º</td><td>${p.avatar} ${esc(p.name)}${p.bot?' 🤖':''}</td>
+      <td>${p.online ? '<span class="ok">● on</span>' : '<span class="bad">● sem sinal</span>'}</td>
+      <td>${p.done===null ? '' : p.done ? '✅' : '⏳'}</td><td class="num">${p.score}</td>
+      <td class="acts"><button data-adj="${esc(p.pid)}" data-d="100">+100</button><button data-adj="${esc(p.pid)}" data-d="-100">−100</button><button class="kick" data-kick="${esc(p.pid)}" title="Remover do jogo">✕</button></td></tr>`).join('')
+      || '<tr><td colspan="6">Ninguém entrou ainda. Mostre o QR code da TV.</td></tr>';
+    $('#pn-players').querySelectorAll('[data-adj]').forEach(b => b.onclick = () => post({cmd:'adj', pid:b.dataset.adj, d:Number(b.dataset.d)}));
+    $('#pn-players').querySelectorAll('[data-kick]').forEach(b => b.onclick = () => { if (b.dataset.sure){ post({cmd:'kick', pid:b.dataset.kick}); } else { b.dataset.sure = 1; b.textContent = 'Remover?'; } });
+    $('#pn-next').textContent = s.kind==='lobby' ? 'Começar ▶' : s.stage==='prep' ? 'Abrir pergunta ▶' : s.stage==='open' ? 'Encerrar tempo ▶' : s.kind==='podium' ? 'Fim' : 'Avançar ▶';
+    $('#pn-voice').textContent = s.voiceOn ? '🔊 Voz ligada' : '🔇 Voz desligada';
+    $('#pn-bubble').textContent = s.bubbleOff ? '💬 Mostrar balão' : '💬 Esconder balão';
+  }
 }
 
 /* =========================================================
@@ -652,15 +852,28 @@ function startPlayer(code){
   function clearFx(){ fxTimers.forEach(clearInterval); fxTimers = []; document.querySelectorAll('.ovl').forEach(o=>o.remove()); }
   function wait(t){ clearFx(); v.innerHTML = `<div class="msg">${esc(t)}</div>`; }
 
-  const peer = new Peer();
-  peer.on('open', () => me ? connect() : joinForm());
-  peer.on('error', e => wait('Erro de conexão (' + e.type + '). Recarregue a página.'));
+  const url = params.get('broker') || BROKERS[Number(params.get('b'))||0] || BROKERS[0];
+  const client = mqtt.connect(url, {clientId:'p'+pid.slice(0,10)+Math.random().toString(36).slice(2,6), connectTimeout:8000, reconnectPeriod:2000, keepalive:20, clean:true});
+  let joined = false, joinTimer = null, online = false, everOnline = false;
+  const dot = on => { online = on; $('#pnet').textContent = on ? '🟢' : '🟠'; $('#pnet').title = on ? 'Conectado' : 'Reconectando…'; };
+  conn = { send: m => client.publish(TOPIC(code)+'/h', JSON.stringify({...m, from:pid}), {qos:1}) };
+  client.on('connect', () => {
+    dot(true); everOnline = true;
+    client.subscribe(TOPIC(code)+'/p/'+pid, {qos:1});
+    if (me){ joined = false; connect(); } else if (!$('#nm')) joinForm();
+  });
+  client.on('offline', () => dot(false));
+  client.on('close', () => dot(false));
+  client.on('message', (t, buf) => { try { onMsg(JSON.parse(buf.toString())); } catch(e){} });
+  wait('Conectando…');
+  setTimeout(() => { if (!everOnline) wait('Não consegui conectar ainda. Confira a internet (Wi-Fi ou 4G); continuo tentando…'); }, 10000);
+  setInterval(() => { if (online && joined) conn.send({t:'ping'}); }, 5000);
   function connect(){
-    wait('Conectando…');
-    conn = peer.connect(PREFIX + code, {reliable:true});
-    conn.on('open', () => conn.send({t:'join', pid, name:me.name, avatar:me.avatar}));
-    conn.on('data', onMsg);
-    conn.on('close', () => { wait('Conexão perdida. Tentando de novo…'); setTimeout(connect, 2000); });
+    if (!joined) wait('Entrando na sala…');
+    clearInterval(joinTimer);
+    const j = () => { if (joined) return clearInterval(joinTimer); if (online) conn.send({t:'join', pid, name:me.name, avatar:me.avatar}); };
+    j(); joinTimer = setInterval(j, 3000);
+    setTimeout(() => { if (!joined) wait('Não achei a sala ' + code + '. Confira se o jogo está aberto na TV; continuo tentando…'); }, 12000);
   }
   function answer(val){ conn.send({t:'answer', v:val, qid}); wait('Resposta enviada! 🤞'); }
 
@@ -681,13 +894,15 @@ function startPlayer(code){
   }
 
   function onMsg(m){
-    if (m.t==='me'){ $('#pme').textContent = m.avatar + ' ' + m.name; return; }
+    if (m.t==='me'){ joined = true; $('#pme').textContent = m.avatar + ' ' + m.name; return; }
+    if (m.t==='kicked'){ joined = true; clearInterval(joinTimer); client.end(true); return wait('Você foi removido do jogo pelo mestre.'); }
     if (m.t!=='phase') return;
-    qid = m.qid;
+    joined = true; qid = m.qid;
     $('#pscore').textContent = m.score + ' pts';
     if (m.kind==='lobby') return wait('Você está dentro! Aguarde o início.');
     if (m.kind==='intro') return wait('Prepare-se para a próxima rodada… 👀 Olhe a TV');
     if (m.kind==='board') return wait('Olhe o tabuleiro na TV 👀');
+    if (m.kind==='breath') return wait(`☕ Respiro! Você está em ${m.rank}º lugar. O jogo volta já já.`);
     if (m.kind==='climbstart') return wait('Escalada! Olhe na TV em qual degrau você começa.');
     if (m.kind==='climb') return wait(m.gain>0 ? 'Subiu! 🧗' : 'Não subiu dessa vez 😅');
     if (m.kind==='podium') return wait(m.rank ? `Fim de jogo! Você ficou em ${m.rank}º lugar 🎉` : 'Fim de jogo!');
@@ -767,8 +982,8 @@ function startPlayer(code){
 }
 
 /* ===================== Início ===================== */
-const join = params.get('join');
-if (join) startPlayer(join.replace(/\D/g,'')); else startHost();
+const join = params.get('join'), painel = params.get('painel');
+if (join) startPlayer(join.replace(/\D/g,'')); else if (painel) startPanel(painel.replace(/\D/g,'')); else startHost();
 </script>
 </body>
 </html>
