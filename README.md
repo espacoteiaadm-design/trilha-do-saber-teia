@@ -11,6 +11,8 @@ Jogo de perguntas para a confraternização da equipe. A TV mostra o tabuleiro, 
 6. Cada pessoa aponta a câmera para o QR code da TV e entra com nome e avatar (Wi-Fi ou 4G).
 7. Conduza tudo pelo painel: Avançar (ou barra de espaço), pular pergunta, respiro extra, ajustar pontos, remover jogador.
 
+Poderes: a cada 3 perguntas clássicas cada pessoa ganha 1 poder (ajuda 50/50 ou pegadinha) e escolhe em qual dessas 3 perguntas usar. Se não usar, ele expira.
+
 A cada 3 perguntas entra uma tela de respiro, que espera o mestre avançar. Para mudar, use `?respiro=4` no endereço.
 
 ## Conexão

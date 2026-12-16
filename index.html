@@ -141,6 +141,49 @@
   .pn-tab .acts button{padding:4px 8px;font-size:13px;border-radius:8px;background:var(--card);color:#fff;margin-left:3px}
   .pn-tab .acts .kick{background:var(--bad)}
   .ok{color:var(--ok)} .bad{color:var(--bad)}
+  /* v4: TV */
+  #progress{font-size:2.6vh;font-weight:800;background:rgba(0,0,0,.2);padding:.8vh 2.2vh;border-radius:99px}
+  #progress:empty{display:none}
+  .powerbar{background:linear-gradient(90deg,#f39200,#f9b000);color:#1a1a1a;font-weight:800;font-size:3.6vh;padding:1vh 3vh;border-radius:99px;display:flex;gap:2vh;align-items:baseline}
+  .powerbar small{font-size:2.2vh;font-weight:700;opacity:.8}
+  .powerbar.soft{background:rgba(255,255,255,.18);color:#fff}
+  .timerrow{display:flex;align-items:center;gap:2vh}
+  #secs{font-size:4vh;font-weight:800;min-width:7vh;text-align:center;background:rgba(0,0,0,.25);border-radius:12px;padding:.4vh 1vh}
+  #secs:empty{display:none}
+  #secs.hurry{background:var(--bad);animation:pulse .5s infinite alternate}
+  .timer>div.hurry{background:var(--bad)}
+  @keyframes pulse{to{transform:scale(1.12)}}
+  .players .count{font-size:2.8vh;font-weight:800;padding:1vh 1.6vh;color:var(--acc)}
+  .chip.done{background:rgba(175,202,11,.3)}
+  .rightans{font-size:5.4vh;font-weight:800;background:var(--ok);color:#1a1a1a;border-radius:18px;padding:1.4vh 4vh}
+  .opt{min-height:10vh}
+  /* v4: celular */
+  #player{max-width:560px;margin:0 auto;padding:14px 16px calc(16px + env(safe-area-inset-bottom));gap:12px;-webkit-tap-highlight-color:transparent;user-select:none}
+  #player .top{font-weight:700;font-size:16px;background:rgba(0,0,0,.2);padding:10px 14px;border-radius:14px;color:#fff}
+  #ppow{align-self:center;font-size:14px;font-weight:800;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.12);color:var(--mut)}
+  #ppow:empty{display:none}
+  #ppow.on{background:linear-gradient(90deg,#f39200,#f9b000);color:#1a1a1a;animation:glow 1.6s infinite alternate}
+  @keyframes glow{to{box-shadow:0 0 16px #f9b000}}
+  .ptimer{position:relative;height:26px;background:rgba(255,255,255,.15);border-radius:99px;overflow:hidden}
+  .ptimer>div{height:100%;background:var(--acc);transition:width .2s linear}
+  .ptimer>span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+  .ptimer.hurry>div{background:var(--bad)}
+  .pq{font-size:19px;font-weight:700;background:#fff;color:#0a2a5c;border-radius:14px;padding:12px 14px;line-height:1.3;text-align:left}
+  .pq.small{font-size:16px}
+  .pcard{display:flex;flex-direction:column;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:22px;padding:28px 18px}
+  .pcard.pgood{background:rgba(175,202,11,.35)} .pcard.pbad{background:rgba(238,118,94,.3)} .pcard.breathc{background:rgba(249,176,0,.3)} .pcard.sent{background:rgba(0,181,229,.25)}
+  .pico{font-size:64px;line-height:1}
+  .psub{font-size:17px;color:var(--mut);line-height:1.35}
+  .pchoice{display:flex;flex-direction:column;gap:12px;text-align:center}
+  .bigbtn{font-size:22px;padding:20px;border-radius:18px}
+  .pwopt{display:flex;flex-direction:column;gap:4px;text-align:left;padding:16px;border-radius:18px;background:var(--card);color:#fff;font-size:16px}
+  .pwopt b{font-size:20px} .pwopt span{color:var(--mut)}
+  .pwopt.help{background:var(--ok);color:#1a1a1a} .pwopt.help span{color:#1a1a1a;opacity:.75}
+  .pwopt .tgt{margin-top:8px}
+  .tgt button{line-height:1.25}
+  .pbtns button{border-radius:18px;min-height:20vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:12px}
+  .pbtns button b{font-size:30px}
+  .pbtns button:active,.sortbtns button:active,.bigbtn:active{transform:scale(.96)}
   .tag{display:inline-block;background:var(--acc);color:#1a1a1a;border-radius:99px;padding:.4vh 1.6vh;font-size:2.4vh;font-weight:800}
 </style>
 </head>
@@ -150,6 +193,7 @@
 <div id="host" class="hidden">
   <header>
     <h1>🕸️ Trilha do Saber TEIA</h1>
+    <div id="progress"></div>
     <div class="ctrl">
       <button class="btn sec" id="openpanel" title="Abre o painel do mestre numa nova janela">🎛️ Painel do mestre</button>
       <button class="btn sec" id="fs" title="Tela cheia (use na janela que vai para a TV)">⛶ Tela cheia</button>
@@ -201,7 +245,10 @@
 
 <!-- ============ PLAYER ============ -->
 <div id="player" class="hidden">
-  <div class="top"><span id="pme"></span><span><span id="pscore"></span> <span id="pnet">🟠</span></span></div>
+  <div class="top"><span id="pme">🕸️ Trilha do Saber</span><span><span id="pscore"></span> <span id="pnet">🟠</span></span></div>
+  <div id="ppow"></div>
+  <div id="ptbar" class="ptimer hidden"><div></div><span></span></div>
+  <div id="pqh" class="pq small hidden"></div>
   <div class="center" id="pview"></div>
 </div>
 
@@ -293,6 +340,16 @@ function startHost(){
     podium:['Que jogo! Parabéns a todo mundo! 🎉']
   };
 
+  const hasPowers = t => t==='classic' || t==='climb';
+  const PREP_MS = 15000, READY_MS = 5000;
+  /* poder disponível para p a partir da etapa atual: {left, block} ou null */
+  function powerInfo(p){
+    let from = idx; if (cur && steps[idx]?.kind==='q' && cur.stage!=='prep') from = idx+1;
+    const s = steps.slice(from).find(x => x.pk !== undefined); if (!s) return {left:0, next:0};
+    const block = Math.floor(s.pk/3), left = 3 - s.pk%3;
+    if (p && p.pblock === block) return {left:0, next:left};
+    return {left, next:0};
+  }
   /* ---- banco e sorteio ---- */
   const keyOf = q => (q.q || q.title || (q.clues||[]).join('|')).slice(0,80);
   const used = new Set(JSON.parse(localStorage.getItem('trilha-used')||'[]'));
@@ -352,7 +409,8 @@ function startHost(){
       if (s.kind==='q' && s.type!=='climb' && s.type!=='final' && ++nq % every === 0 && steps[i+1]?.kind==='reveal') steps.splice(i+2, 0, {kind:'breath'});
       if (s.kind==='intro' && /^Final/.test(s.title) && steps[i-1]?.kind!=='breath'){ steps.splice(i, 0, {kind:'breath'}); i++; }
     }
-    // no fim da final de aposta, o tabuleiro continua
+    // Poderes: 1 por pessoa a cada bloco de 3 perguntas com poder (clássicas e escalada)
+    let k = 0; steps.forEach(s => { if (s.kind==='q' && hasPowers(s.type)) s.pk = k++; });
   }
   buildSteps();
 
@@ -402,11 +460,15 @@ function startHost(){
       sendPhase(conn);
     } else if (!conn.pid || !players[conn.pid]) { return; }
     else if (m.t==='power' && cur && cur.stage==='prep'){
-      if (cur.powers[conn.pid]) return;
+      if (!cur.eligible.includes(conn.pid) || cur.decided[conn.pid]) return;
       const v = m.v||{};
       if (v.kind==='help') cur.powers[conn.pid] = {kind:'help'};
       else if (v.kind==='prank' && PRANKS[v.type] && players[v.target] && v.target!==conn.pid) cur.powers[conn.pid] = {kind:'prank', type:v.type, target:v.target};
-      renderDone(pid => !!cur.powers[pid]);
+      else if (v.kind!=='save') return;
+      cur.decided[conn.pid] = true;
+      if (cur.powers[conn.pid]) players[conn.pid].pblock = Math.floor(cur.s.pk/3);
+      renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid));
+      const p = players[conn.pid]; p.conn && sendPhase(p.conn);
     } else if (m.t==='answer' && cur && cur.stage==='open' && (m.qid===undefined || m.qid===idx)){
       if (cur.answers[conn.pid] !== undefined) return;
       cur.answers[conn.pid] = {v:m.v, at:Date.now(), clue:cur.clue||0};
@@ -421,12 +483,16 @@ function startHost(){
   function broadcastPhase(){ Object.values(players).forEach(p => p.conn && sendPhase(p.conn)); }
   function sendPhase(conn){
     const s = steps[idx]; const p = players[conn.pid]; if (!s) return;
-    const ph = {t:'phase', kind:s.kind, score:p?p.score:0, qid:idx};
+    const ph = {t:'phase', kind:s.kind, score:p?p.score:0, qid:idx, pw: powerInfo(p), rank: p ? ranking().indexOf(p)+1 : 0, total: Object.keys(players).length};
     if (s.kind==='q' && cur){
       const q = cur.q, type = cur.type;
       ph.type = type; ph.stage = cur.stage; ph.answered = p && cur.answers[conn.pid]!==undefined; ph.time = cur.time;
+      ph.qtext = q.q || q.title || (type==='clues' ? 'Quem sou eu? Veja as dicas na TV' : '');
+      ph.ends = Math.max(0, (cur.stage==='prep' ? cur.prepEnd : deadline) - Date.now());
+      ph.mine = cur.answers[conn.pid] ? cur.answers[conn.pid].v : null;
       if (cur.stage==='prep'){
-        ph.prank = cur.prankFor[conn.pid]; ph.chosen = !!cur.powers[conn.pid];
+        ph.prepMs = cur.prepMs; ph.eligible = cur.eligible.includes(conn.pid); ph.pleft = 3 - cur.s.pk%3;
+        ph.prank = cur.prankFor[conn.pid]; ph.chosen = !!cur.decided[conn.pid]; ph.used = cur.powers[conn.pid] || null;
         ph.rivals = Object.values(players).filter(x=>x!==p).map(x=>({pid:x.pid, name:x.name, avatar:x.avatar}));
       }
       if (cur.stage==='open'){
@@ -439,8 +505,8 @@ function startHost(){
       }
     }
     if (s.kind==='bet') ph.max = Math.max(p?p.score:0,0);
-    if (s.kind==='reveal' || s.kind==='climb') ph.gain = p ? (p.lastGain||0) : 0;
-    if (s.kind==='podium' || s.kind==='breath') ph.rank = ranking().findIndex(x=>x===p)+1;
+    if (s.kind==='reveal' || s.kind==='climb'){ ph.gain = p ? (p.lastGain||0) : 0; ph.doubled = !!(p && p.doubled);
+      const lq = steps[idx-1]?.q; if (lq){ ph.right = lq.options ? lq.options[lq.answer] : null; } }
     if (conn.bot) return botAct(conn, ph);
     send(conn, ph);
   }
@@ -450,9 +516,9 @@ function startHost(){
     const me = players[conn.pid];
     if (ph.kind==='bet') setTimeout(()=>onMsg(conn,{t:'bet', v:Math.round(ph.max*Math.random()/50)*50}), 500+Math.random()*3000);
     if (ph.kind!=='q') return;
-    if (ph.stage==='prep' && !ph.chosen){
-      const r = ph.rivals.length ? pick(ph.rivals) : null;
-      setTimeout(()=>onMsg(conn,{t:'power', v: (Math.random()<0.4 || !r) ? {kind:'help'} : {kind:'prank', type:ph.prank, target:r.pid}}), 500+Math.random()*3000);
+    if (ph.stage==='prep' && ph.eligible && !ph.chosen){
+      const r = ph.rivals.length ? pick(ph.rivals) : null, use = Math.random()<0.4 || ph.pleft===1;
+      setTimeout(()=>onMsg(conn,{t:'power', v: !use ? {kind:'save'} : (Math.random()<0.4 || !r) ? {kind:'help'} : {kind:'prank', type:ph.prank, target:r.pid}}), 500+Math.random()*4000);
     }
     if (ph.stage==='open' && !ph.answered){
       const q = cur.q, smart = Math.random()<0.6; let v;
@@ -484,6 +550,7 @@ function startHost(){
     clearInterval(timerId);
     const s = steps[idx] || {kind:'lobby'};
     const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board' || s.kind==='breath');
+    $('#progress').textContent = s.kind==='lobby' ? '' : stepLabel(s.kind==='reveal' ? steps[idx-1] : s);
     $('#next').textContent = s.kind==='lobby' ? 'Começar ▶' : s.kind==='podium' ? 'Fim' : 'Avançar ▶';
     if (s.kind==='lobby'){ say(LINES.lobby[0]); return lobby(st); }
     if (s.kind==='intro'){ cur=null; say(pick(LINES.intro)); st.innerHTML = `<div class="big">${esc(s.title)}</div><div class="mid">${esc(s.intro||'')}</div>`; broadcastPhase(); return; }
@@ -508,7 +575,6 @@ function startHost(){
       <div class="players">${Object.values(players).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)}</span>`).join('') || `<span class="mid">${netOk ? 'Aguardando jogadores…' : 'Ligando a conexão…'}</span>`}</div>`;
   }
 
-  const hasPowers = t => t==='classic' || t==='climb';
   function question(st, s){
     const q = s.q, type = s.type; markUsed(q);
     const time = (q.time || ({classic:20, climb:15, final:20, estimate:25, timeline:35, sort:30, match:35, tap:10}[type] || (q.clues ? q.clues.length*8+6 : 20))) * 1000;
@@ -517,15 +583,23 @@ function startHost(){
            sortItems: type==='sort'?shuffle(q.items):null,
            rightOrder: type==='match'?shuffle([...q.pairs.keys()]):null, prankFor:{}};
     if (cur.stage==='prep'){
-      Object.keys(players).forEach(pid => cur.prankFor[pid] = pick(Object.keys(PRANKS)));
-      say(pick(LINES.prep));
-      st.innerHTML = `${type==='climb'?'<span class="tag">Escalada</span>':''}<div class="big">${esc(q.q)}</div>
-        <div class="mid">⚡ Escolham um poder no celular: ajuda 50/50 ou uma pegadinha para um rival</div>
-        <div class="timer"><div id="bar"></div></div><div class="players" id="done"></div>`;
-      renderDone(pid => !!cur.powers[pid]); broadcastPhase();
-      const t0 = Date.now(), pt = 8000;
-      timerId = setInterval(() => { const left = t0+pt-Date.now(); $('#bar') && ($('#bar').style.width = Math.max(0,left/pt*100)+'%');
-        if (left<=0 || Object.keys(cur.powers).length >= Object.keys(players).length) openQuestion(); }, 100);
+      const block = Math.floor(s.pk/3), pleft = 3 - s.pk%3;
+      cur.eligible = Object.keys(players).filter(pid => players[pid].pblock !== block);
+      cur.decided = {};
+      cur.eligible.forEach(pid => cur.prankFor[pid] = pick(Object.keys(PRANKS)));
+      const pt = cur.prepMs = cur.eligible.length ? PREP_MS : READY_MS; cur.prepEnd = Date.now() + pt;
+      if (!cur.eligible.length) say(pick(['Leiam com calma... as opções já vêm!', 'Atenção na pergunta!', 'Valendo daqui a pouco!']));
+      else if (s.pk%3===0) say('Poder novo pra todo mundo! ⚡ Vale pelas próximas 3 perguntas. Use quando quiser!');
+      else if (pleft===1) say('Última chance de usar o poder deste bloco! ⚡');
+      else say(pick(LINES.prep));
+      st.innerHTML = `${type==='climb'?'<span class="tag">Escalada</span>':''}
+        ${cur.eligible.length ? `<div class="powerbar">⚡ Momento dos poderes <small>${pleft===1 ? 'última chance deste bloco' : `bloco de poder: ${4-pleft}ª de 3 perguntas`}</small></div>` : '<div class="powerbar soft">👀 Leia a pergunta</div>'}
+        <div class="big">${esc(q.q)}</div>
+        <div class="timerrow"><div class="timer"><div id="bar"></div></div><span id="secs"></span></div>
+        ${cur.eligible.length ? '<div class="mid">Quem tem ⚡ decide no celular: usar agora ou guardar</div>' : ''}<div class="players" id="done"></div>`;
+      renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid)); broadcastPhase();
+      timerId = setInterval(() => { const left = cur.prepEnd-Date.now(); tick(left, pt);
+        if (left<=0 || (cur.eligible.length && cur.eligible.every(pid => cur.decided[pid] || !players[pid]))) openQuestion(); }, 100);
       return;
     }
     openQuestion();
@@ -551,24 +625,30 @@ function startHost(){
     if (q.options) html += `<div class="opts">${q.options.map((o,i)=>`<div class="opt o${i}"><span class="k">${LETTERS[i]}</span>${esc(o)}</div>`).join('')}</div>`;
     if (type==='estimate') html += `<div class="mid">Digite seu palpite no celular${q.unit?' ('+esc(q.unit)+')':''}</div>`;
     if (type==='timeline') html += `<div class="tl">${cur.shuffled.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
-    html += `<div class="timer"><div id="bar"></div></div><div class="players" id="done"></div>`;
+    html += `<div class="timerrow"><div class="timer"><div id="bar"></div></div><span id="secs"></span></div><div class="players" id="done"></div>`;
     st.innerHTML = html;
     renderClues(); renderDone(pid => cur.answers[pid]!==undefined); broadcastPhase();
     const grace = type==='tap' ? 2500 : 0;
     timerId = setInterval(() => {
       const left = deadline - Date.now();
-      $('#bar') && ($('#bar').style.width = Math.max(0, left/cur.time*100) + '%');
+      tick(left, cur.time);
       if (type==='clues'){ const n = Math.min(q.clues.length, 1 + Math.floor((Date.now()-cur.start)/8000)); if (n !== cur.clue){ cur.clue = n; renderClues(); } }
       if (left <= -grace) closeQuestion();
     }, 100);
+  }
+  function tick(left, total){
+    $('#bar') && ($('#bar').style.width = Math.max(0, left/total*100) + '%');
+    const sx = $('#secs'); if (sx){ const n = Math.max(0, Math.ceil(left/1000)); if (sx.textContent !== String(n)) sx.textContent = n; sx.classList.toggle('hurry', n<=5); }
+    $('#bar') && $('#bar').classList.toggle('hurry', left < 5000);
   }
   function renderClues(){
     if (!cur || cur.type!=='clues' || !$('#clues')) return;
     $('#clues').innerHTML = cur.q.clues.slice(0,cur.clue).map((c,i)=>`<div class="clue">Dica ${i+1}: ${esc(c)}</div>`).join('');
   }
-  function renderDone(test){
+  function renderDone(test, only){
     const el = $('#done'); if (!el) return;
-    el.innerHTML = Object.values(players).map(p => `<span class="chip ${test(p.pid)?'done':''}">${p.avatar} ${esc(p.name)}</span>`).join('');
+    const list = Object.values(players).filter(p => !only || only(p.pid)), n = list.filter(p => test(p.pid)).length;
+    el.innerHTML = `<span class="count">${n}/${list.length}</span>` + list.map(p => `<span class="chip ${test(p.pid)?'done':''}">${p.avatar} ${esc(p.name)}${only?' ⚡':''}${test(p.pid)?' ✔':''}</span>`).join('');
   }
 
   function closeQuestion(){
@@ -623,7 +703,7 @@ function startHost(){
     const {q, type, answers} = cur; const P = players;
     let html = '';
     if (q.options){
-      html += `<div class="big">${type==='clues' ? esc(q.options[q.answer]) : esc(q.q)}</div>`;
+      html += `<div class="mid">${type==='clues' ? 'Resposta' : esc(q.q)}</div><div class="rightans">✔ ${esc(q.options[q.answer])}</div>`;
       html += `<div class="opts">${q.options.map((o,i)=>{
         const who = Object.entries(answers).filter(([,a])=>a.v===i).map(([pid])=>P[pid]?.avatar||'').join(' ');
         return `<div class="opt o${i} ${i===q.answer?'':'dim'}"><span class="k">${i===q.answer?'✔':LETTERS[i]}</span>${esc(o)} <span style="margin-left:auto">${who}</span></div>`;}).join('')}</div>`;
@@ -733,7 +813,8 @@ function startHost(){
   $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
   function stepLabel(s){
     if (!s) return '';
-    if (s.kind==='q'){ const n = steps.slice(0, steps.indexOf(s)+1).filter(x=>x.kind==='q').length, tot = steps.filter(x=>x.kind==='q').length;
+    if (s.kind==='q' && s.type==='climb') return 'Final · Escalada';
+    if (s.kind==='q'){ const isQ = x => x.kind==='q' && x.type!=='climb', n = steps.slice(0, steps.indexOf(s)+1).filter(isQ).length, tot = steps.filter(isQ).length;
       return `Pergunta ${n}/${tot} · ${({classic:'Clássica',climb:'Escalada',final:'Final',estimate:'Mais ou menos',clues:'Dica a dica',timeline:'Linha do tempo',sort:'Isso ou aquilo',match:'Liga os pares',tap:'Puxa o fio'})[s.type]||s.type}`; }
     return ({lobby:'Sala de espera', intro:s.title, reveal:'Resposta', board:'Tabuleiro', breath:'☕ Respiro', bet:'Apostas', climbstart:'Escalada: largada', climb:'Escalada: resultado', podium:'Pódio'})[s.kind] || s.kind;
   }
@@ -749,7 +830,7 @@ function startHost(){
   function pushPanel(){
     if (!chan) return;
     const s = steps[idx] || {kind:'lobby'};
-    const doneTest = cur && cur.stage==='prep' ? (pid=>!!cur.powers[pid]) : cur && cur.stage==='open' ? (pid=>cur.answers[pid]!==undefined) : s.kind==='bet' ? (pid=>players[pid].betDone) : null;
+    const doneTest = cur && cur.stage==='prep' ? (pid=>cur.eligible.includes(pid) ? !!cur.decided[pid] : null) : cur && cur.stage==='open' ? (pid=>cur.answers[pid]!==undefined) : s.kind==='bet' ? (pid=>players[pid].betDone) : null;
     let toBreath = 0; for (let i=idx+1; i<steps.length; i++){ if (steps[i].kind==='breath') break; if (steps[i].kind==='q') toBreath++; }
     chan.postMessage({t:'state', code, netOk, joinUrl: location.origin + location.pathname + '?join=' + code + (customBroker ? '&broker=' + encodeURIComponent(customBroker) : brokerIdx % BROKERS.length ? '&b=' + (brokerIdx % BROKERS.length) : ''),
       idx, total: steps.length, kind: s.kind, label: stepLabel(s), stage: cur ? cur.stage : null,
@@ -847,10 +928,31 @@ function startPlayer(code){
       <button class="btn" id="go">Entrar</button>`;
     v.querySelectorAll('.avatars button').forEach(b => b.onclick = () => { avatar=b.dataset.a; v.querySelectorAll('.avatars button').forEach(x=>x.classList.toggle('sel',x===b)); });
     $('#go').onclick = () => { const name = $('#nm').value.trim(); if(!name) return $('#nm').focus();
-      me = {name, avatar}; localStorage.setItem('trilha-me', JSON.stringify(me)); connect(); };
+      me = {name, avatar}; localStorage.setItem('trilha-me', JSON.stringify(me)); keepAwake(); connect(); };
   }
   function clearFx(){ fxTimers.forEach(clearInterval); fxTimers = []; document.querySelectorAll('.ovl').forEach(o=>o.remove()); }
-  function wait(t){ clearFx(); v.innerHTML = `<div class="msg">${esc(t)}</div>`; }
+  function clearTop(){ clearInterval(cdTimer); $('#ptbar').className = 'ptimer hidden'; $('#pqh').textContent = ''; $('#pqh').classList.add('hidden'); liveQ = null; }
+  let liveQ = null;
+  function card(icon, title, sub, cls){ clearFx(); clearTop(); v.innerHTML = `<div class="pcard ${cls||''}"><div class="pico">${icon}</div><div class="msg">${esc(title)}</div>${sub?`<div class="psub">${esc(sub)}</div>`:''}</div>`; }
+  function wait(t){ card('⏳', t); }
+  let cdTimer = null;
+  function countdown(ms, total){
+    clearInterval(cdTimer); const end = Date.now() + ms;
+    const bar = $('#ptbar'); bar.className = 'ptimer';
+    const f = () => { const left = end - Date.now(); bar.firstChild.style.width = Math.max(0,left/total*100)+'%'; bar.lastChild.textContent = Math.max(0,Math.ceil(left/1000))+'s';
+      bar.classList.toggle('hurry', left<5000); if (left<=0) clearInterval(cdTimer); };
+    f(); cdTimer = setInterval(f, 200);
+  }
+  function badge(pw){
+    const b = $('#ppow'); if (!pw) return;
+    if (pw.left) { b.textContent = `⚡ poder · ${pw.left===1 ? 'última pergunta' : 'vale ' + pw.left + ' perguntas'}`; b.className = 'on'; }
+    else if (pw.next) { b.textContent = `⚡ usado · novo em ${pw.next} pergunta(s)`; b.className = ''; }
+    else { b.textContent = ''; b.className = ''; }
+  }
+  let wakeLock = null;
+  async function keepAwake(){ try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch(e){} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && me) keepAwake(); });
+  const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch(e){} };
 
   const url = params.get('broker') || BROKERS[Number(params.get('b'))||0] || BROKERS[0];
   const client = mqtt.connect(url, {clientId:'p'+pid.slice(0,10)+Math.random().toString(36).slice(2,6), connectTimeout:8000, reconnectPeriod:2000, keepalive:20, clean:true});
@@ -875,7 +977,12 @@ function startPlayer(code){
     j(); joinTimer = setInterval(j, 3000);
     setTimeout(() => { if (!joined) wait('Não achei a sala ' + code + '. Confira se o jogo está aberto na TV; continuo tentando…'); }, 12000);
   }
-  function answer(val){ conn.send({t:'answer', v:val, qid}); wait('Resposta enviada! 🤞'); }
+  let lastOpts = null;
+  function answer(val){ conn.send({t:'answer', v:val, qid}); buzz(30); sentCard(val); }
+  function sentCard(val){
+    const lbl = lastOpts && typeof val==='number' && lastOpts[val]!==undefined ? `Você marcou ${LETTERS[val]} · ${lastOpts[val]}` : (typeof val==='number' ? `Seu palpite: ${val.toLocaleString('pt-BR')}` : 'Resposta registrada');
+    card('🤞', 'Resposta enviada!', lbl + '. Agora é torcer — olhe a TV.', 'sent');
+  }
 
   function applyEffects(effects){
     if (!effects || !effects.length) return;
@@ -897,16 +1004,24 @@ function startPlayer(code){
     if (m.t==='me'){ joined = true; $('#pme').textContent = m.avatar + ' ' + m.name; return; }
     if (m.t==='kicked'){ joined = true; clearInterval(joinTimer); client.end(true); return wait('Você foi removido do jogo pelo mestre.'); }
     if (m.t!=='phase') return;
-    joined = true; qid = m.qid;
-    $('#pscore').textContent = m.score + ' pts';
-    if (m.kind==='lobby') return wait('Você está dentro! Aguarde o início.');
-    if (m.kind==='intro') return wait('Prepare-se para a próxima rodada… 👀 Olhe a TV');
-    if (m.kind==='board') return wait('Olhe o tabuleiro na TV 👀');
-    if (m.kind==='breath') return wait(`☕ Respiro! Você está em ${m.rank}º lugar. O jogo volta já já.`);
-    if (m.kind==='climbstart') return wait('Escalada! Olhe na TV em qual degrau você começa.');
-    if (m.kind==='climb') return wait(m.gain>0 ? 'Subiu! 🧗' : 'Não subiu dessa vez 😅');
-    if (m.kind==='podium') return wait(m.rank ? `Fim de jogo! Você ficou em ${m.rank}º lugar 🎉` : 'Fim de jogo!');
-    if (m.kind==='reveal') return wait(m.gain>0 ? `+${m.gain} pontos! 🎉` : m.gain<0 ? `${m.gain} pontos 😬` : 'Não foi dessa vez 😅');
+    const sameQ = qid === m.qid; joined = true; qid = m.qid;
+    $('#pscore').textContent = m.score.toLocaleString('pt-BR') + ' pts' + (m.rank && m.kind!=='lobby' ? ` · ${m.rank}º` : '');
+    badge(m.pw);
+    const pos = m.rank ? `Você está em ${m.rank}º de ${m.total}.` : '';
+    if (m.kind==='lobby') return card('✅', 'Você está dentro!', 'Deixe esta tela aberta. O jogo começa já já.');
+    if (m.kind==='intro') return card('👀', 'Nova rodada!', 'Olhe a TV para ver as regras.');
+    if (m.kind==='board') return card('🗺️', 'Olhe o tabuleiro na TV', pos);
+    if (m.kind==='breath') return card('☕', 'Respiro!', pos + ' Pega um petisco, o jogo volta quando o mestre mandar.', 'breathc');
+    if (m.kind==='climbstart') return card('🧗', 'Escalada!', 'Olhe na TV em qual degrau você começa.');
+    if (m.kind==='climb') return card(m.gain>0 ? '🧗' : '😅', m.gain>0 ? 'Subiu!' : 'Não subiu dessa vez', m.right ? 'Resposta: ' + m.right : '', m.gain>0 ? 'pgood' : 'pbad');
+    if (m.kind==='podium') return card(m.rank===1 ? '🏆' : m.rank<=3 ? '🥇🥈🥉'.slice((m.rank-1)*2, m.rank*2) : '🎉', 'Fim de jogo!', m.rank ? `Você ficou em ${m.rank}º lugar. Obrigado por jogar!` : '', 'pgood');
+    if (m.kind==='reveal'){
+      if (sameQ && document.querySelector('.pcard.revealed')) return;
+      if (m.gain>0) buzz([40,40,40]);
+      card(m.gain>0 ? '🎉' : m.gain<0 ? '😬' : '😅', m.gain>0 ? `+${m.gain.toLocaleString('pt-BR')} pontos${m.doubled?' (x2 🔥)':''}` : m.gain<0 ? `${m.gain.toLocaleString('pt-BR')} pontos` : 'Não foi dessa vez',
+        (m.right ? 'Resposta certa: ' + m.right + '. ' : '') + pos, (m.gain>0 ? 'pgood' : 'pbad') + ' revealed');
+      return;
+    }
     if (m.kind==='bet'){
       clearFx();
       v.innerHTML = `<div class="msg">Quanto você aposta?</div><div>Você tem ${m.max} pontos</div>
@@ -917,30 +1032,54 @@ function startPlayer(code){
       return;
     }
     if (m.kind!=='q') return;
-    if (m.stage==='closed') return wait('Tempo esgotado!');
+    if (m.stage==='closed') return card('⏰', 'Tempo esgotado!', 'Olhe a resposta na TV.');
     if (m.stage==='prep'){
-      if (m.chosen) return wait('Poder escolhido! Olhe a pergunta na TV.');
-      const pr = PRANKS[m.prank];
-      clearFx();
-      v.innerHTML = `<div class="msg">⚡ Escolha seu poder</div><div class="pw">
-        <button class="help" id="ph">🛡️ Ajuda 50/50: tira duas erradas pra você</button>
-        <div>Ou lance <b>${pr.icon} ${pr.name}</b> (${pr.desc}) em:</div>
-        <div class="tgt">${m.rivals.map(r=>`<button data-p="${esc(r.pid)}">${r.avatar} ${esc(r.name)}</button>`).join('')}</div></div>`;
-      $('#ph').onclick = () => { conn.send({t:'power', v:{kind:'help'}}); wait('Ajuda ativada! 🛡️'); };
-      v.querySelectorAll('.tgt button').forEach(b => b.onclick = () => { conn.send({t:'power', v:{kind:'prank', type:m.prank, target:b.dataset.p}}); wait(`${pr.icon} Pegadinha lançada! 😈`); });
+      const pr = PRANKS[m.prank], last = m.pleft===1;
+      const readCard = (icon, t, sub) => { card(icon, t, sub); if (m.qtext) v.querySelector('.pcard').insertAdjacentHTML('beforeend', `<div class="pq">${esc(m.qtext)}</div>`); countdown(m.ends, m.prepMs); };
+      if (!m.chosen && m.eligible && sameQ && v.querySelector('.pchoice')) return;   // não apaga a escolha em andamento
+      if (!m.eligible) return readCard('👀', 'Leia a pergunta', m.pw && m.pw.next ? `Seu próximo poder chega em ${m.pw.next} pergunta(s).` : 'As opções aparecem já já.');
+      if (m.chosen) return readCard(m.used ? (m.used.kind==='help' ? '🛡️' : PRANKS[m.used.type].icon) : '💾',
+        m.used ? (m.used.kind==='help' ? 'Ajuda 50/50 ativada!' : 'Pegadinha lançada! 😈') : 'Poder guardado', m.used ? 'Prepare o dedo!' : `Você ainda pode usar ${last ? '— ops, era a última chance!' : 'numa das próximas perguntas.'}`);
+      clearFx(); clearTop();
+      const step1 = () => {
+        v.innerHTML = `<div class="pchoice"><div class="pico">⚡</div><div class="msg">Você tem 1 poder</div>
+          <div class="psub">${last ? 'Última chance de usar neste bloco!' : `Vale nesta e em mais ${m.pleft-1} pergunta(s).`}</div>
+          ${m.qtext ? `<div class="pq">${esc(m.qtext)}</div>` : ''}
+          <button class="btn bigbtn" id="use">⚡ Usar agora</button>
+          <button class="btn sec bigbtn" id="save">${last ? 'Não usar' : '💾 Guardar pra depois'}</button></div>`;
+        countdown(m.ends - (Date.now()-t0), m.prepMs);
+        $('#use').onclick = step2;
+        $('#save').onclick = () => conn.send({t:'power', v:{kind:'save'}});
+      };
+      const step2 = () => {
+        v.innerHTML = `<div class="pchoice"><div class="msg">Qual poder?</div>
+          <button class="pwopt help" id="ph"><b>🛡️ Ajuda 50/50</b><span>Some duas respostas erradas no seu celular</span></button>
+          <div class="pwopt prank"><b>${pr.icon} Pegadinha: ${pr.name}</b><span>${esc(pr.desc)}. Em quem?</span>
+            <div class="tgt">${m.rivals.map(r=>`<button data-p="${esc(r.pid)}">${r.avatar}<br>${esc(r.name)}</button>`).join('') || '<i>Ninguém para pegar 😅</i>'}</div></div>
+          <button class="btn sec" id="back">← Voltar</button></div>`;
+        countdown(m.ends - (Date.now()-t0), m.prepMs);
+        $('#ph').onclick = () => conn.send({t:'power', v:{kind:'help'}});
+        $('#back').onclick = step1;
+        v.querySelectorAll('.tgt button').forEach(b => b.onclick = () => conn.send({t:'power', v:{kind:'prank', type:m.prank, target:b.dataset.p}}));
+      };
+      const t0 = Date.now(); buzz(60); step1();
       return;
     }
-    if (m.answered) return wait('Resposta enviada! 🤞');
-    clearFx();
+    if (m.answered) return sentCard(m.mine);
+    if (sameQ && liveQ === m.qid) return;   // não redesenha a pergunta em andamento
+    clearFx(); clearTop(); buzz(80);
+    lastOpts = m.options || null;
+    const head = () => { liveQ = m.qid; if (m.qtext && m.type!=='tap'){ $('#pqh').textContent = m.qtext; $('#pqh').classList.remove('hidden'); } countdown(m.ends, m.time); };
     if (m.options){
       v.innerHTML = `<div class="pbtns">${m.options.map((o,i)=>`<button class="o${i}" data-i="${i}" ${m.hide&&m.hide.includes(i)?'style="visibility:hidden"':''}><b>${LETTERS[i]}</b><br><span>${esc(o)}</span></button>`).join('')}</div>`;
       v.querySelectorAll('.pbtns button').forEach(b => b.onclick = () => answer(Number(b.dataset.i)));
-      applyEffects(m.effects);
+      head(); applyEffects(m.effects);
     } else if (m.type==='estimate'){
       v.innerHTML = `<div class="msg">Seu palpite${m.unit?' ('+esc(m.unit)+')':''}</div><input id="est" type="text" inputmode="decimal" placeholder="ex.: 120 ou 9,5"><button class="btn" id="ego">Enviar</button>`;
+      head(); $('#est').focus();
       $('#ego').onclick = () => { let raw = $('#est').value.trim(); if (raw.includes(',')) raw = raw.replace(/\./g,'').replace(',','.'); const x = Number(raw); if (raw!=='' && !isNaN(x)) answer(x); };
     } else if (m.type==='timeline'){
-      const order = [];
+      head(); const order = [];
       const render = () => {
         v.innerHTML = `<div class="msg">Toque do mais antigo ao mais recente</div>
           <div class="plist">${m.items.map((t,i)=>`<button data-i="${i}" class="${order.includes(i)?'picked':''}">${order.includes(i)?(order.indexOf(i)+1)+'. ':''}${esc(t)}</button>`).join('')}</div>
@@ -951,7 +1090,7 @@ function startPlayer(code){
       };
       render();
     } else if (m.type==='sort'){
-      const res = []; let k = 0;
+      head(); const res = []; let k = 0;
       const render = () => {
         if (k >= m.items.length) return answer(res);
         v.innerHTML = `<div class="msg">${k+1} de ${m.items.length}</div><div class="sortitem">${esc(m.items[k])}</div>
@@ -960,7 +1099,7 @@ function startPlayer(code){
       };
       render();
     } else if (m.type==='match'){
-      const link = new Array(m.lefts.length).fill(-1); let selL = -1;
+      head(); const link = new Array(m.lefts.length).fill(-1); let selL = -1;
       const render = () => {
         v.innerHTML = `<div class="msg">Ligue os pares</div><div class="mcols">
           <div style="display:flex;flex-direction:column;gap:8px">${m.lefts.map((t,i)=>`<button data-l="${i}" class="${selL===i?'sel':''} ${link[i]>=0?'done':''}">${esc(t)}${link[i]>=0?' ✔':''}</button>`).join('')}</div>
@@ -973,7 +1112,7 @@ function startPlayer(code){
       };
       render();
     } else if (m.type==='tap'){
-      let n = 0; const t0 = Date.now();
+      head(); let n = 0; const t0 = Date.now();
       v.innerHTML = `<div class="msg" id="tc">VAI! Toque sem parar!</div><button class="bigtap" id="tb">🧵 PUXA!</button>`;
       $('#tb').addEventListener('pointerdown', e => { e.preventDefault(); if (Date.now()-t0 < 10000){ n++; $('#tc').textContent = n + ' toques'; } });
       setTimeout(() => answer(n), 10000);
