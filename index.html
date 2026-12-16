@@ -23,8 +23,11 @@
   @keyframes bob{to{transform:translateY(-1.2vh) rotate(-3deg)}}
   .eye{animation:blink 4s infinite;transform-origin:center;transform-box:fill-box}
   @keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
-  #bubble{background:#fff;color:#0a2a5c;border-radius:22px 22px 22px 4px;padding:1.6vh 2.2vh;font-size:2.8vh;font-weight:700;margin-bottom:9vh;box-shadow:0 6px 14px rgba(0,0,0,.25)}
-  #bubble:empty{display:none}
+  #bubble{position:relative;background:#fff;color:#0a2a5c;border-radius:16px 16px 16px 4px;padding:1vh 3.4vh 1vh 1.4vh;font-size:1.9vh;line-height:1.3;font-weight:700;margin-bottom:7vh;max-width:24vw;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  #bubble.off,#bubble.empty{display:none}
+  #bx{position:absolute;top:.4vh;right:.5vh;width:2.6vh;height:2.6vh;padding:0;border-radius:50%;background:#e8eef7;color:#0a2a5c;font-size:1.8vh;line-height:2.6vh;font-weight:800}
+  #bx:hover{background:#f39200;color:#fff}
+  #host-mascot svg{cursor:pointer}
   .o2 .k,.o1 .k{color:#fff}
   button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:14px 22px;font-weight:700}
   .btn{background:var(--acc);color:#1a1a1a}
@@ -54,7 +57,7 @@
   .score.compact div{padding:.7vh 1.4vh}
   #host.boardview #host-mascot svg{width:11vh;height:11vh}
   #host.boardview .stage{padding-bottom:9vh;justify-content:flex-start}
-  #host.boardview #bubble{font-size:2.2vh;margin-bottom:5vh;max-width:30vw}
+  #host.boardview #bubble{font-size:1.7vh;margin-bottom:4vh;max-width:22vw}
   .board svg{width:100%;height:100%}
   .score{display:grid;grid-template-columns:repeat(2,1fr);gap:1vh 4vw;font-size:3vh;width:70vw}
   .score div{display:flex;justify-content:space-between;background:var(--card);padding:1vh 2vh;border-radius:12px}
@@ -132,7 +135,7 @@
     <circle cx="48" cy="55" r="2" fill="#fff"/><circle cx="76" cy="55" r="2" fill="#fff"/>
     <path d="M44 76 Q60 90 76 76" stroke="#0a2a5c" stroke-width="4" fill="none" stroke-linecap="round"/>
     <circle cx="36" cy="72" r="5" fill="#ee765e" opacity=".6"/><circle cx="84" cy="72" r="5" fill="#ee765e" opacity=".6"/>
-  </svg><div id="bubble"></div></div>
+  </svg><div id="bubble" class="empty"><span id="btext"></span><button id="bx" title="Fechar balão (clique na Tetê para reabrir)" aria-label="Fechar balão">×</button></div></div>
 </div>
 
 <!-- ============ PLAYER ============ -->
@@ -204,8 +207,11 @@ function startHost(){
   /* ---- Apresentadora virtual: Tetê ---- */
   let voiceOn = false;
   $('#voice').onclick = () => { voiceOn = !voiceOn; $('#voice').textContent = voiceOn ? '🔊 Voz' : '🔇 Voz'; if (!voiceOn) speechSynthesis.cancel(); };
+  let bubbleOff = false;
+  $('#bx').onclick = (e) => { e.stopPropagation(); bubbleOff = true; $('#bubble').classList.add('off'); };
+  $('#host-mascot svg').addEventListener('click', () => { bubbleOff = !bubbleOff; $('#bubble').classList.toggle('off', bubbleOff); });
   function say(text){
-    $('#bubble').textContent = text;
+    $('#btext').textContent = text; $('#bubble').classList.toggle('empty', !text); $('#bubble').classList.toggle('off', bubbleOff);
     const m = $('#host-mascot'); m.classList.remove('talk'); void m.offsetWidth; m.classList.add('talk');
     if (voiceOn && 'speechSynthesis' in window){
       speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu,''));
