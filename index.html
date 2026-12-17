@@ -383,6 +383,10 @@
   @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-1vh) rotate(-8deg)}75%{transform:translateX(1vh) rotate(8deg)}}
   @keyframes glowp{to{filter:drop-shadow(0 0 2vh #f9b000);transform:scale(1.12)}}
   @keyframes spin{from{transform:rotate(-200deg) scale(.3)}to{transform:none}}
+  .worth{font-size:3vh;font-weight:800;background:#fff;color:#0a2a5c;border-radius:99px;padding:.6vh 2.4vh;border-bottom:.5vh solid var(--gold)}
+  .worth b{color:#d47a00;font-size:3.6vh}
+  .worth.sm{font-size:2.3vh;padding:.4vh 2vh} .worth.sm b{font-size:2.6vh}
+  .pworth{display:block;font-size:13px;font-weight:900;color:#d47a00;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -488,7 +492,7 @@ const POWERS = {
   shuffle:{name:'Dança das respostas',icon:'💃', desc:'Faz as respostas de um colega sorteado dançarem'},
   eat:    {name:'Come-letras',        icon:'🐛', desc:'Come letras das respostas de um colega sorteado'}
 };
-const FINAL_SCRIPT = 'Chegou a grande final: a Corrida ao Centro da Teia! A teia tem 12 anéis e o centro é a chegada. Quem fez mais pontos até aqui larga mais perto do centro; quem fez menos larga mais longe, mas pode alcançar. Em cada pergunta: acertou, avança 1 anel. O mais rápido entre os que acertaram avança 2. E quem estiver 4 anéis ou mais atrás do líder ganha 1 anel extra a cada acerto, o Turbo 🚀. Errou, fica onde está. Quem chegar primeiro ao centro ganha a coroa e mais 2.000 pontos. Se ninguém chegar até a última pergunta, ganha quem estiver mais perto do centro. Valendo!';
+const FINAL_SCRIPT = 'Chegou a grande final: a Corrida ao Centro da Teia! A teia tem 12 anéis e o centro é a chegada. Quem fez mais pontos até aqui larga mais perto do centro; quem fez menos larga mais longe, mas pode alcançar. Em cada pergunta: acertou, avança 1 anel. O mais rápido entre os que acertaram avança 2. E quem estiver 4 anéis ou mais atrás do líder ganha 1 anel extra a cada acerto, o Turbo 🚀. Errou, fica onde está. Quem chegar primeiro ao centro ganha a coroa e mais 30 pontos. Se ninguém chegar até a última pergunta, ganha quem estiver mais perto do centro. Valendo!';
 const MINI_SCRIPT = {
   sort:'Minijogo Isso ou aquilo: aparecem itens no celular, um de cada vez. Toque no lado certo, o mais rápido que puder. Cada acerto vale pontos.',
   match:'Minijogo Liga os pares: no celular, toque num item da esquerda e depois no par dele à direita. Quem ligar tudo certo e rápido ganha mais.',
@@ -605,7 +609,7 @@ function startHost(){
   }
   function markUsed(q){ usedAt[keyOf(q)] = gameNo; try { localStorage.setItem('trilha-used2', JSON.stringify(usedAt)); } catch(e){} }
 
-  const fmtMult = m => m===1 ? '' : ` · vale ${String(m).replace('.',',')}x`;
+  const fmtMult = m => ` · acerto vale ${Math.round(10*m)}`;
   function buildSteps(){
     gameNo++; try { localStorage.setItem('trilha-game', gameNo); } catch(e){}
     taken = new Set();
@@ -629,22 +633,22 @@ function startHost(){
     const climbN = Number(params.get('cn')) || 12;
     const cl = draw('classic', classicN*3);
     mult = 1;
-    addRound('classic', 'Rodada 1 · Clássica', 'Acerto + velocidade = pontos. De vez em quando aparece um poder no celular!', cl.slice(0,classicN),
-      'Primeira rodada! Antes de cada pergunta tem uma contagem de 5 segundos. Às vezes aparece um poder no celular: é só tocar para usar. Acertar rápido vale mais pontos.');
+    addRound('classic', 'Rodada 1 · Clássica', 'Acertou: 10 pontos. Os 3 mais rápidos ganham +3, +2 e +1. De vez em quando aparece um poder no celular!', cl.slice(0,classicN),
+      'Primeira rodada! Cada acerto vale 10 pontos, e os três mais rápidos a acertar ganham mais 3, 2 e 1. Antes de cada pergunta tem uma contagem de 5 segundos; às vezes aparece um poder no celular, é só tocar para usar.');
     if (minis[0]) addMini(minis[0]);
     mult = 1.5;
-    addRound('classic', 'Rodada 2 · Clássica', 'Agora cada acerto vale 1,5x. Quem está atrás pode virar!', cl.slice(classicN, classicN*2),
-      'Rodada 2: agora tudo vale 1,5 vez mais. E atenção: quem está na metade de baixo do placar ganha o Turbo 🚀, que dá 50% a mais em cada acerto. Dá pra virar!');
+    addRound('classic', 'Rodada 2 · Clássica', 'Agora cada acerto vale 15. Quem está na metade de baixo do placar ganha Turbo: +5 por acerto!', cl.slice(classicN, classicN*2),
+      'Rodada 2: agora cada acerto vale 15 pontos. E atenção: quem está na metade de baixo do placar ganha o Turbo 🚀, mais 5 pontos em cada acerto. Dá pra virar!');
     if (minis[1]) addMini(minis[1]);
     if (avail(sp)) addRound(sp, MINI_INFO[sp].title, MINI_INFO[sp].intro, draw(sp, sp==='estimate'?2:3), MINI_SCRIPT[sp]);
     mult = 2;
-    addRound('classic', 'Rodada 3 · Clássica', 'Reta final: cada acerto vale o dobro!', cl.slice(classicN*2, classicN*3),
-      'Rodada 3, a reta final antes da grande final: cada acerto vale o dobro. O Turbo 🚀 continua para quem está atrás. Quanto mais pontos, mais perto do centro da teia vocês largam na final!');
+    addRound('classic', 'Rodada 3 · Clássica', 'Reta final: cada acerto vale 20! O Turbo (+5) continua para quem está atrás.', cl.slice(classicN*2, classicN*3),
+      'Rodada 3, a reta final: cada acerto vale 20 pontos. O Turbo 🚀 de mais 5 continua para quem está atrás. Quanto mais pontos, mais perto do centro da teia vocês largam na final!');
     if (minis[2]) addMini(minis[2]);
     finalMode = params.get('final') || 'climb';
     if (finalMode === 'bet' && avail('final')){
       mult = 1;
-      steps.push({kind:'intro', title:'Final · Aposta', intro:'Aposte parte dos seus pontos antes de ver a pergunta!', script:'Grande final! Cada um aposta no celular quanto dos seus pontos quer arriscar. Acertou, ganha o que apostou e mais 300. Errou, perde o que apostou.'});
+      steps.push({kind:'intro', title:'Final · Aposta', intro:'Aposte parte dos seus pontos antes de ver a pergunta!', script:'Grande final! Cada um aposta no celular quanto dos seus pontos quer arriscar. Acertou, ganha o que apostou e mais 10. Errou, perde o que apostou.'});
       steps.push({kind:'bet'});
       steps.push({kind:'q', type:'final', q:draw('final',1)[0], mult:1});
       steps.push({kind:'reveal'});
@@ -741,6 +745,7 @@ function startHost(){
     if (s.kind==='q' && cur){
       const q = cur.q, type = cur.type;
       ph.type = type; ph.stage = cur.stage; ph.answered = p && cur.answers[conn.pid]!==undefined; ph.time = cur.time;
+      ph.worth = type==='climb' ? 'Acertou: +1 anel · mais rápido +2' : type==='final' ? '' : `Vale ${baseOf(cur.s)} pontos`;
       ph.qtext = q.q || q.title || (type==='clues' ? 'Quem sou eu? Veja as dicas na TV' : '');
       ph.ends = Math.max(0, (cur.stage==='prep' ? cur.prepEnd : cur.stage==='fx' ? cur.fxEnd : deadline) - Date.now());
       if (cur.stage==='fx'){ const mine = cur.powers[conn.pid]; ph.fxMine = mine ? mine.type : null;
@@ -770,7 +775,7 @@ function startHost(){
   /* ---- Modo ensaio: ?demo=11 cria jogadores-robô ---- */
   function botAct(conn, ph){
     const me = players[conn.pid];
-    if (ph.kind==='bet') setTimeout(()=>onMsg(conn,{t:'bet', v:Math.round(ph.max*Math.random()/50)*50}), 500+Math.random()*3000);
+    if (ph.kind==='bet') setTimeout(()=>onMsg(conn,{t:'bet', v:Math.round(ph.max*Math.random()/5)*5}), 500+Math.random()*3000);
     if (ph.kind!=='q') return;
     if (ph.stage==='prep' && ph.eligible && !ph.chosen && Math.random()<0.45){
       setTimeout(()=>onMsg(conn,{t:'power', v:{kind:'use'}}), 300+Math.random()*3500);
@@ -855,7 +860,7 @@ function startHost(){
       else if (cur.eligible.length) say(pick(['Quem ainda tem poder, é agora ou depois! ⚡', 'Um toque no celular e o poder está ativado!']));
       else say(pick(['Preparados?', 'Dedo no celular!', 'Lá vem pergunta!', 'Atenção, atenção!']));
       st.innerHTML = `${type==='climb'?'<span class="tag">Corrida ao Centro</span>':''}
-        <div class="countin"><div class="cnum" id="cnum">5</div><div class="clbl">${esc(stepLabel(s))}</div></div>
+        <div class="countin"><div class="cnum" id="cnum">5</div><div class="clbl">${esc(stepLabel(s))}</div>${type==='classic' ? `<div class="worth">Vale <b>${baseOf(s)}</b> pontos · mais rápidos +3 +2 +1</div>` : ''}</div>
         ${cur.eligible.length ? '<div class="powerbar">⚡ Quem tem poder: um toque no celular para usar</div>' : '<div class="powerbar soft">Prepare o dedo! A pergunta já vem.</div>'}
         <div class="players" id="done"></div>`;
       renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid)); broadcastPhase();
@@ -902,6 +907,7 @@ function startHost(){
     if (q.options) html += `<div class="opts">${q.options.map((o,i)=>`<div class="opt o${i}"><span class="k">${LETTERS[i]}</span>${esc(o)}</div>`).join('')}</div>`;
     if (type==='estimate') html += `<div class="mid">Digite seu palpite no celular${q.unit?' ('+esc(q.unit)+')':''}</div>`;
     if (type==='timeline') html += `<div class="tl">${cur.shuffled.map(t=>`<div>${esc(t)}</div>`).join('')}</div>`;
+    if (type!=='climb' && type!=='final') html += `<div class="worth sm">${type==='classic' || type==='clues' ? `Acerto vale <b>${baseOf(cur.s)}</b> · mais rápidos +3 +2 +1` : `Vale até <b>${baseOf(cur.s)}</b> pontos`}</div>`;
     html += `<div class="timerrow"><div class="timer"><div id="bar"></div></div><span id="secs"></span></div><div class="players" id="done"></div>`;
     st.innerHTML = html;
     renderClues(); renderDone(pid => cur.answers[pid]!==undefined); broadcastPhase();
@@ -934,63 +940,75 @@ function startHost(){
     score(); idx++; show();
   }
 
+  /* Pontuação enxuta: acerto vale 10 / 15 / 20 conforme a rodada; os 3 mais rápidos levam +3/+2/+1; Turbo +5 */
+  const SPEED_BONUS = [3,2,1], TURBO = 5, CROWN = 30;
+  const baseOf = s => Math.round(10 * ((s && s.mult) || 1));
   function score(){
-    const {q, type, answers, start, time} = cur;
+    const {q, type, answers} = cur;
     const P = players; Object.values(P).forEach(p => p.lastGain = 0);
+    const B = baseOf(cur.s);
     const pwOf = pid => cur.powers && cur.powers[pid] ? cur.powers[pid].type : null;
-    const speed = a => Math.max(0, 1 - (a.at-start)/time);
+    const part = (ok, total) => Math.round(B * ok / Math.max(1,total));
     const rankPrize = (list, prizes, floor) => { let place=0; list.forEach((x,i)=>{ if(i>0 && x.d!==list[i-1].d) place=i; P[x.pid].lastGain = prizes[place] ?? floor; }); };
+    const speedBonus = ids => { ids.sort((x,y) => (pwOf(x)==='clock' ? 0 : answers[x].at) - (pwOf(y)==='clock' ? 0 : answers[y].at))
+      .forEach((pid,i) => { const b = pwOf(pid)==='clock' ? SPEED_BONUS[0] : (SPEED_BONUS[i]||0); if (b){ P[pid].lastGain += b; P[pid].fast = b; } }); };
+    Object.values(P).forEach(p => p.fast = 0);
     if (type==='classic'){
-      for (const [pid,a] of Object.entries(answers)) if (a.v===q.answer){
-        P[pid].lastGain = 600 + Math.round(400*(pwOf(pid)==='clock' ? 1 : speed(a)));
-        if (pwOf(pid)==='double') P[pid].lastGain *= 2;
-      }
+      const right = Object.keys(answers).filter(pid => answers[pid].v===q.answer && P[pid]);
+      right.forEach(pid => P[pid].lastGain = B * (pwOf(pid)==='double' ? 2 : 1));
+      speedBonus(right);
     } else if (type==='clues'){
       const n = q.clues.length;
-      for (const [pid,a] of Object.entries(answers)) if (a.v===q.answer) P[pid].lastGain = Math.round(1000*(n - a.clue + 1)/n) + Math.round(100*speed(a));
+      const right = Object.keys(answers).filter(pid => answers[pid].v===q.answer && P[pid]);
+      right.forEach(pid => P[pid].lastGain = Math.max(Math.round(B/3), Math.round(B*(n - answers[pid].clue + 1)/n)));
+      speedBonus(right);
     } else if (type==='estimate'){
-      const list = Object.entries(answers).map(([pid,a])=>({pid, d:Math.abs(Number(a.v)-q.answer)})).filter(x=>!isNaN(x.d)).sort((a,b)=>a.d-b.d);
-      rankPrize(list, [1000,700,500,300], 100); list.forEach(x => { if (x.d===0) P[x.pid].lastGain = 1200; });
+      const list = Object.entries(answers).map(([pid,a])=>({pid, d:Math.abs(Number(a.v)-q.answer)})).filter(x=>!isNaN(x.d) && P[x.pid]).sort((a,b)=>a.d-b.d);
+      rankPrize(list, [B, Math.round(B*.7), Math.round(B*.5), Math.round(B*.3)], Math.round(B*.1)); list.forEach(x => { if (x.d===0) P[x.pid].lastGain = B + 5; });
     } else if (type==='timeline'){
-      for (const [pid,a] of Object.entries(answers)){
+      const full = [];
+      for (const [pid,a] of Object.entries(answers)){ if (!P[pid]) continue;
         const order = Array.isArray(a.v) ? a.v : []; let ok = 0;
         q.items.forEach((it,i) => { if (cur.shuffled[order[i]]===it) ok++; });
-        P[pid].lastGain = ok*200 + (ok===q.items.length ? Math.round(400*speed(a)) : 0);
+        P[pid].lastGain = part(ok, q.items.length); if (ok===q.items.length) full.push(pid);
       }
+      speedBonus(full);
     } else if (type==='sort'){
-      for (const [pid,a] of Object.entries(answers)){
+      const full = [];
+      for (const [pid,a] of Object.entries(answers)){ if (!P[pid]) continue;
         const v = Array.isArray(a.v)?a.v:[]; const ok = cur.sortItems.filter((x,i)=>v[i]===x[1]).length;
-        P[pid].lastGain = ok*120 + (ok===cur.sortItems.length ? Math.round(300*speed(a)) : 0);
+        P[pid].lastGain = part(ok, cur.sortItems.length); if (ok===cur.sortItems.length) full.push(pid);
       }
+      speedBonus(full);
     } else if (type==='match'){
-      for (const [pid,a] of Object.entries(answers)){
+      const full = [];
+      for (const [pid,a] of Object.entries(answers)){ if (!P[pid]) continue;
         const v = Array.isArray(a.v)?a.v:[]; const ok = q.pairs.filter((_,i)=>cur.rightOrder[v[i]]===i).length;
-        P[pid].lastGain = ok*250 + (ok===q.pairs.length ? Math.round(300*speed(a)) : 0);
+        P[pid].lastGain = part(ok, q.pairs.length); if (ok===q.pairs.length) full.push(pid);
       }
+      speedBonus(full);
     } else if (type==='tap'){
-      const list = Object.entries(answers).map(([pid,a])=>({pid, d:-(Number(a.v)||0)})).sort((a,b)=>a.d-b.d);
-      rankPrize(list, [1000,800,650,500,400,300], 200);
+      const list = Object.entries(answers).filter(([pid])=>P[pid]).map(([pid,a])=>({pid, d:-(Number(a.v)||0)})).sort((a,b)=>a.d-b.d);
+      rankPrize(list, [B, Math.round(B*.8), Math.round(B*.6), Math.round(B*.5), Math.round(B*.4), Math.round(B*.3)], Math.round(B*.2));
     } else if (type==='final'){
-      for (const p of Object.values(P)){ const a = answers[p.pid]; p.lastGain = (a && a.v===q.answer) ? (p.bet||0) + 300 : -(p.bet||0); }
+      for (const p of Object.values(P)){ const a = answers[p.pid]; p.lastGain = (a && a.v===q.answer) ? (p.bet||0) + 10 : -(p.bet||0); }
     } else if (type==='climb'){
       climb.prevStep = {...climb.step};
-      const right = Object.entries(answers).filter(([,a])=>a.v===q.answer).sort((x,y)=>x[1].at-y[1].at);
+      const right = Object.entries(answers).filter(([pid,a])=>a.v===q.answer && P[pid]).sort((x,y)=>x[1].at-y[1].at);
       const topStep = Math.max(...Object.values(climb.step));
-      right.forEach(([pid],i) => { const up = (i===0 || pwOf(pid)==='clock' ? 2 : 1) + (pwOf(pid)==='double' ? 1 : 0) + ((climb.step[pid]||0) <= topStep-4 ? 1 : 0); climb.step[pid] = Math.min(climb.top, (climb.step[pid]||0)+up); P[pid].lastGain = 300; P[pid].lastUp = up; });
+      right.forEach(([pid],i) => { const up = (i===0 || pwOf(pid)==='clock' ? 2 : 1) + (pwOf(pid)==='double' ? 1 : 0) + ((climb.step[pid]||0) <= topStep-4 ? 1 : 0); climb.step[pid] = Math.min(climb.top, (climb.step[pid]||0)+up); P[pid].lastGain = 0; P[pid].lastUp = up; });
       Object.keys(P).forEach(pid => { P[pid].prevStep = climb.prevStep[pid]; if (!right.find(r=>r[0]===pid)) P[pid].lastUp = 0; });
     }
-    const mult = cur.s.mult || 1, turbo = turboSet();
+    const turbo = turboSet();
     Object.values(P).forEach(p => {
       p.doubled = false; p.turbo = false;
-      if (p.lastGain>0 && type!=='final' && type!=='climb'){
-        p.lastGain = Math.round(p.lastGain * mult);
-        if (turbo.has(p.pid)){ p.lastGain = Math.round(p.lastGain * 1.5); p.turbo = true; }
-      }
+      if (p.lastGain>0 && type!=='final' && type!=='climb' && turbo.has(p.pid)){ p.lastGain += TURBO; p.turbo = true; }
       p.score += p.lastGain;
     });
   }
 
-  /* Turbo 🚀: a partir da rodada 2, quem está na metade de baixo do placar ganha +50% nos acertos */
+
+  /* Turbo 🚀: a partir da rodada 2, quem está na metade de baixo do placar ganha +5 por acerto */
   function turboSet(){
     const s = steps[idx]?.kind==='q' ? steps[idx] : steps.slice(idx).find(x=>x.kind==='q');
     if (!s || (s.mult||1) < 1.5 || s.type==='climb' || s.type==='final') return new Set();
@@ -1015,7 +1033,7 @@ function startHost(){
     if (type==='sort') html += `<div class="big">${esc(q.title)}</div><div class="sortcols"><div><h3>${esc(q.left)}</h3>${q.items.filter(x=>x[1]===0).map(x=>`<div>${esc(x[0])}</div>`).join('')}</div><div><h3>${esc(q.right)}</h3>${q.items.filter(x=>x[1]===1).map(x=>`<div>${esc(x[0])}</div>`).join('')}</div></div>`;
     if (type==='match') html += `<div class="big">${esc(q.title)}</div><div class="pairs">${q.pairs.map(p=>`<div>${esc(p[0])}</div><span>🔗</span><div>${esc(p[1])}</div>`).join('')}</div>`;
     if (type==='tap') html += `<div class="big">🧵 Quem puxou mais?</div><div class="players">${Object.entries(answers).sort((a,b)=>b[1].v-a[1].v).map(([pid,a])=>`<span class="chip">${P[pid].avatar} ${esc(a.v)} toques</span>`).join('')}</div>`;
-    html += `<div class="players">${Object.values(P).filter(p=>p.lastGain).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)} <span class="${p.lastGain>0?'gain':'loss'}">${p.lastGain>0?'+':''}${p.lastGain}</span>${p.turbo?' 🚀':''}</span>`).join('')}</div>`;
+    html += `<div class="players">${Object.values(P).filter(p=>p.lastGain).map(p=>`<span class="chip">${p.avatar} ${esc(p.name)} <span class="${p.lastGain>0?'gain':'loss'}">${p.lastGain>0?'+':''}${p.lastGain}</span>${p.fast?` ⚡+${p.fast}`:''}${p.turbo?' 🚀+5':''}</span>`).join('')}</div>`;
     if (q.source) html += `<div class="src">Fonte: ${esc(q.source)}</div>`;
     st.innerHTML = html;
     const winners = Object.values(P).filter(p=>p.lastGain>0).length, total = Object.keys(P).length;
@@ -1030,7 +1048,7 @@ function startHost(){
   }
 
   /* ---- Tabuleiro: a trilha em espiral até o Centro da Teia ---- */
-  const CELLS = 28, PTS_PER_CELL = 1000, CX = 500, CY = 500, RIN = 150, ROUT = 455;
+  const CELLS = 28, PTS_PER_CELL = 10, CX = 500, CY = 500, RIN = 150, ROUT = 455;
   const SPECIAL = {};
   const cellOf = p => Math.min(CELLS-1, Math.max(0, Math.floor(p.score/PTS_PER_CELL)));
   const CELLXY = (() => {   // pontos equidistantes numa espiral de 2 voltas
@@ -1098,7 +1116,7 @@ function startHost(){
       `<div class="webwrap"><div class="webbox">${webSVG('trail')}</div>
         <div class="webside"><div class="story">Cada acerto leva vocês pela trilha da teia. Quem chegar mais perto do <b>Centro da Teia</b> larga na frente na grande final.</div>
           ${notes.length ? `<div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>` : ''}
-          <div class="legend"><span>1 casa = ${PTS_PER_CELL.toLocaleString('pt-BR')} pontos</span><span>🚀 Turbo: quem está atrás ganha +50% nos acertos</span></div>
+          <div class="legend"><span>1 casa = ${PTS_PER_CELL.toLocaleString('pt-BR')} pontos</span><span>🚀 Turbo: metade de baixo ganha +5 por acerto</span></div>
           <div class="rank ${Object.keys(players).length>7?'two':''}">${ranking().map((p,i)=>`<div class="${i<3?'top':''}"><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score.toLocaleString('pt-BR')}</b></div>`).join('')}</div></div></div>`;
     animateTrail(moves);
     broadcastPhase();
@@ -1117,7 +1135,7 @@ function startHost(){
   function climbView(st, title, fromEdge){
     st.innerHTML = `<div class="webwrap"><div class="webbox">${webSVG('climb')}</div>
       <div class="webside"><div class="story"><b>${esc(title)}</b></div>
-        <div class="legend"><span>Acertou: +1 anel</span><span>Mais rápido: +2 anéis</span><span>🚀 4+ anéis atrás: +1 extra</span><span>Chegada no anel ${climb.top} = 👑 +2000</span></div>
+        <div class="legend"><span>Acertou: +1 anel</span><span>Mais rápido: +2 anéis</span><span>🚀 4+ anéis atrás: +1 extra</span><span>Chegada no centro = 👑 +${CROWN} pontos</span></div>
         <div class="rank">${Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map(p=>`<div><span>${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}/${climb.top}${p.lastUp?` <span class="gain">+${p.lastUp}</span>`:''}</b></div>`).join('')}</div></div></div>`;
     Object.values(players).forEach((p,k) => {
       const to = climb.step[p.pid]||0, from = fromEdge ? 0 : (climb.prevStep[p.pid] ?? to);
@@ -1134,7 +1152,7 @@ function startHost(){
     const lastClimb = !steps.slice(idx+1).some(s=>s.kind==='q');
     if (atTop.length || lastClimb){
       climb.winner = atTop[0] || Object.values(players).sort((a,b)=>(climb.step[b.pid]-climb.step[a.pid]) || (b.score-a.score))[0];
-      if (climb.winner){ climb.winner.score += 2000; say(`${climb.winner.avatar} ${climb.winner.name} chegou ao Centro da Teia e ganhou a coroa! +2000 pontos! 👑`); }
+      if (climb.winner){ climb.winner.score += CROWN; say(`${climb.winner.avatar} ${climb.winner.name} chegou ao Centro da Teia e ganhou a coroa! +${CROWN} pontos! 👑`); }
       idx = steps.findIndex(s=>s.kind==='podium') - 1;  // próximo avanço vai ao pódio
     } else say(ups ? 'Avançaram rumo ao centro!' : 'Ninguém avançou... próxima!');
     broadcastPhase();
@@ -1304,7 +1322,7 @@ function startPlayer(code){
   let turboOn = false;
   function badge(pw){
     const b = $('#ppow'); if (!pw) return;
-    if (!(pw.left && pw.type) && turboOn){ b.textContent = '🚀 Turbo ativo: +50% nos seus acertos'; b.className = 'on'; return; }
+    if (!(pw.left && pw.type) && turboOn){ b.textContent = '🚀 Turbo ativo: +5 em cada acerto'; b.className = 'on'; return; }
     if (pw.left && pw.type) { b.textContent = `${POWERS[pw.type].icon} ${POWERS[pw.type].name} · ${pw.left===1 ? 'última chance' : 'vale ' + pw.left + ' perguntas'}`; b.className = 'on'; }
     else if (pw.next) { b.textContent = `⚡ Próximo poder em ${pw.next} pergunta${pw.next>1?'s':''}`; b.className = ''; }
     else { b.textContent = ''; b.className = ''; }
@@ -1388,7 +1406,7 @@ function startPlayer(code){
     if (m.kind==='bet'){
       clearFx();
       v.innerHTML = `<div class="msg">Quanto você aposta?</div><div>Você tem ${m.max} pontos</div>
-        <input id="bet" type="range" min="0" max="${m.max}" step="50" value="${Math.round(m.max/2/50)*50}">
+        <input id="bet" type="range" min="0" max="${m.max}" step="5" value="${Math.round(m.max/2/5)*5}">
         <div class="msg" id="bv"></div><button class="btn" id="bgo">Apostar</button>`;
       const upd = () => $('#bv').textContent = $('#bet').value + ' pts'; $('#bet').oninput = upd; upd();
       $('#bgo').onclick = () => { conn.send({t:'bet', v:Number($('#bet').value)}); wait('Aposta feita! Olhe a TV.'); };
@@ -1409,7 +1427,7 @@ function startPlayer(code){
       else if (m.eligible && P) pw = `<button class="pwbtn" id="use"><span class="pi">${P.icon}</span><b>Usar ${esc(P.name)}</b><small>${esc(P.desc)}</small></button>
         <div class="psub">Um toque e pronto. ${m.pw && m.pw.left===1 ? 'Última chance de usar este poder!' : 'Se não tocar, ele fica para a próxima.'}</div>`;
       else if (m.pw && m.pw.next) pw = `<div class="psub">⚡ Próximo poder em ${m.pw.next} pergunta${m.pw.next>1?'s':''}</div>`;
-      v.innerHTML = `<div class="prepc"><div class="psub">${esc(m.label||'')}</div><div class="cnum" id="pcd">5</div><div class="msg">Prepare-se!</div>${pw}</div>`;
+      v.innerHTML = `<div class="prepc"><div class="psub">${esc(m.label||'')}${m.worth ? ' · ' + esc(m.worth) : ''}</div><div class="cnum" id="pcd">5</div><div class="msg">Prepare-se!</div>${pw}</div>`;
       const end = Date.now() + m.ends;
       const f = () => { const n = Math.max(1, Math.ceil((end-Date.now())/1000)); const c = $('#pcd'); if (c && c.textContent !== String(n)) c.textContent = n; };
       f(); cdTimer = setInterval(f, 150);
@@ -1421,7 +1439,7 @@ function startPlayer(code){
     if (sameQ && liveQ === m.qid) return;   // não redesenha a pergunta em andamento
     clearFx(); clearTop(); buzz(80);
     lastOpts = m.options || null;
-    const head = () => { liveQ = m.qid; if (m.qtext && m.type!=='tap'){ $('#pqh').textContent = m.qtext; $('#pqh').classList.remove('hidden'); } countdown(m.ends, m.time); };
+    const head = () => { liveQ = m.qid; if (m.qtext && m.type!=='tap'){ $('#pqh').innerHTML = (m.worth ? `<small class="pworth">${esc(m.worth)}</small>` : '') + esc(m.qtext); $('#pqh').classList.remove('hidden'); } countdown(m.ends, m.time); };
     if (m.options){
       v.innerHTML = `<div class="pbtns">${m.options.map((o,i)=>`<button class="o${i}" data-i="${i}" ${m.hide&&m.hide.includes(i)?'style="visibility:hidden"':''}><b>${LETTERS[i]}</b><br><span>${esc(o)}</span></button>`).join('')}</div>`;
       v.querySelectorAll('.pbtns button').forEach(b => b.onclick = () => answer(Number(b.dataset.i)));
