@@ -316,6 +316,51 @@
   .opt{min-height:9vh;padding:1.8vh 2.4vh}
   #bubble{max-width:30vw}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* v5: tabuleiro em teia */
+  .webwrap{display:grid;grid-template-columns:minmax(30vw,1fr) auto;gap:3vw;align-items:start;width:92vw}
+  .webwrap .webbox{order:2} .webwrap .webside{order:1;padding-bottom:16vh}
+  .webside .notes{display:flex;flex-direction:column;gap:.6vh;font-size:2.1vh}
+  .webside .notes div{background:rgba(249,176,0,.25);border-left:.6vh solid var(--gold);padding:.6vh 1.4vh;border-radius:1vh}
+  .webside .rank.two{display:grid;grid-template-columns:1fr 1fr;font-size:2.1vh}
+  .webbox{height:70vh;aspect-ratio:1}
+  .websvg{width:100%;height:100%;overflow:visible}
+  .websvg .spoke{stroke:rgba(255,255,255,.16);stroke-width:2}
+  .websvg .ring{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2}
+  .websvg .trail{fill:none;stroke:var(--gold);stroke-width:16;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+  .websvg .cell{fill:#1a3fa8;stroke:#fff;stroke-width:3}
+  .websvg .cell.sp{fill:var(--gold)} .websvg .cell.start{fill:#afca0b}
+  .websvg .ctext{font-size:22px;font-weight:800;fill:#d0e0e3} .websvg .ctext.sp{font-size:28px}
+  .websvg .center{stroke:#fff;stroke-width:5;filter:drop-shadow(0 0 18px rgba(249,176,0,.8))}
+  .websvg .ctitle{font-size:56px} .websvg .csub{font-size:24px;font-weight:900;fill:#0a2a5c}
+  .websvg .lvring{fill:none;stroke:var(--gold);stroke-width:5;stroke-dasharray:14 10;opacity:.7}
+  .websvg .lvtext{font-size:22px;font-weight:800;fill:#fff;opacity:.7}
+  .websvg .pawn circle{fill:#fff;stroke:var(--gold2);stroke-width:4;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+  .websvg .pawn text{font-size:30px}
+  .websvg .pawn.hop circle{stroke:#afca0b;stroke-width:7}
+  .webside{display:flex;flex-direction:column;gap:1.6vh;text-align:left}
+  .webside .story{background:#fff;color:var(--navy);border-radius:2vh;padding:1.6vh 2.2vh;font-size:2.4vh;font-weight:700;border-bottom:.7vh solid var(--gold)}
+  .webside .legend{display:flex;flex-wrap:wrap;gap:1vh;font-size:2vh}
+  .webside .legend span{background:rgba(0,0,0,.22);padding:.6vh 1.4vh;border-radius:99px}
+  .webside .rank{display:flex;flex-direction:column;gap:.7vh;font-size:2.4vh}
+  .webside .rank div{display:flex;justify-content:space-between;gap:2vh;background:var(--card);padding:.7vh 1.6vh;border-radius:1.2vh}
+  .webside .rank div.top{background:rgba(249,176,0,.28)}
+  #host.boardview .stage{gap:1.6vh}
+  /* v5: contagem pré-pergunta */
+  .countin{display:flex;flex-direction:column;align-items:center;gap:1vh}
+  .cnum{font-size:24vh;font-weight:900;line-height:1;color:#fff;text-shadow:0 1.2vh 0 rgba(10,42,92,.45)}
+  .cnum.pop{animation:cpop .45s ease-out}
+  @keyframes cpop{from{transform:scale(1.5);opacity:.3}to{transform:scale(1);opacity:1}}
+  .clbl{font-size:3.6vh;font-weight:800;background:rgba(0,0,0,.22);padding:.8vh 3vh;border-radius:99px}
+  .btn.restart{font-size:3.4vh;padding:2vh 5vh;margin-top:2vh}
+  /* v5: celular pré-pergunta */
+  .prepc{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+  .prepc .cnum{font-size:120px;color:#fff}
+  .pwbtn{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:18px;border-radius:22px;border:0;color:#2a1a00;
+    background:linear-gradient(180deg,#ffd257 0,var(--gold) 45%,var(--gold2) 100%);box-shadow:0 6px 0 #b86a00,0 10px 18px rgba(0,0,0,.25);animation:glow 1.4s infinite alternate}
+  .pwbtn .pi{font-size:48px;line-height:1} .pwbtn b{font-size:22px} .pwbtn small{font-size:15px;opacity:.85}
+  .pwbtn.on{background:#afca0b;box-shadow:0 6px 0 #6f8100;animation:none}
+  .pwbtn:active{transform:translateY(3px)}
 </style>
 </head>
 <body>
@@ -402,6 +447,16 @@ const PRANKS = {
   shuffle:{name:'Dança das respostas', icon:'💃', desc:'as respostas ficam trocando de lugar'},
   eat:    {name:'Come-letras',   icon:'🐛', desc:'some com letras das respostas'}
 };
+/* Poderes variados: 3 para você, 4 pegadinhas que caem num colega sorteado */
+const POWERS = {
+  help:   {name:'Ajuda 50/50',        icon:'🛡️', self:true, desc:'Some com duas respostas erradas no seu celular'},
+  clock:  {name:'Relógio parado',     icon:'⏱️', self:true, desc:'Se acertar, ganha o bônus máximo de velocidade'},
+  double: {name:'Dobradinha',         icon:'💎', self:true, desc:'Se acertar, seus pontos dobram'},
+  fog:    {name:'Neblina',            icon:'🌫️', desc:'Cobre as respostas de um colega sorteado'},
+  knot:   {name:'Nó na teia',         icon:'🪢', desc:'Trava as respostas de um colega sorteado'},
+  shuffle:{name:'Dança das respostas',icon:'💃', desc:'Faz as respostas de um colega sorteado dançarem'},
+  eat:    {name:'Come-letras',        icon:'🐛', desc:'Come letras das respostas de um colega sorteado'}
+};
 const MINI_INFO = {
   sort:    {title:'Minijogo · Isso ou aquilo', intro:'Os itens aparecem no celular. Toque no lado certo, rápido!'},
   match:   {title:'Minijogo · Liga os pares',  intro:'Toque num item da esquerda e depois no par dele à direita.'},
@@ -440,7 +495,10 @@ const SAMPLE = {
    ========================================================= */
 function startHost(){
   $('#host').classList.remove('hidden');
+  function convertOld(d){ const b = {}; d.rounds.forEach(r => (b[r.type]=b[r.type]||[]).push(...r.questions)); return b; }
   let bank = SAMPLE;
+  try { const saved = localStorage.getItem('trilha-bank'); if (saved){ const d = JSON.parse(saved); bank = d.rounds ? convertOld(d) : d; } } catch(e){}
+  function saveBank(text){ try { localStorage.setItem('trilha-bank', text); } catch(e){} }
   const code = String(Math.floor(1000 + Math.random()*9000));
   const players = {};
   let steps = [], idx = 0, cur = null, timerId = null, deadline = 0, climb = null, finalMode = null;
@@ -472,14 +530,25 @@ function startHost(){
   };
 
   const hasPowers = t => t==='classic' || t==='climb';
-  const PREP_MS = 15000, READY_MS = 5000;
-  /* poder disponível para p a partir da etapa atual: {left, block} ou null */
+  const PREP_MS = 5000;
+  /* Poderes aparecem em janelas: blocos de 3 perguntas com poder, um bloco sim, outro não */
+  const winOf = pk => (pk !== undefined && Math.floor(pk/3) % 2 === 0) ? Math.floor(pk/3) : null;
+  function givePower(p, block){
+    if (p.pw && p.pw.block === block) return;
+    const last = p.pw ? p.pw.type : null;
+    p.pw = {block, type: pick(Object.keys(POWERS).filter(t => t !== last)), used:false};
+  }
+  /* situação do poder de p a partir da etapa atual */
   function powerInfo(p){
     let from = idx; if (cur && steps[idx]?.kind==='q' && cur.stage!=='prep') from = idx+1;
-    const s = steps.slice(from).find(x => x.pk !== undefined); if (!s) return {left:0, next:0};
-    const block = Math.floor(s.pk/3), left = 3 - s.pk%3;
-    if (p && p.pblock === block) return {left:0, next:left};
-    return {left, next:0};
+    const up = steps.slice(from).filter(x => x.pk !== undefined); if (!up.length || !p) return {left:0, next:0};
+    const w = winOf(up[0].pk);
+    if (w !== null){
+      givePower(p, w);
+      if (!p.pw.used) return {left: up.filter(x => winOf(x.pk)===w).length, type: p.pw.type, next:0};
+    }
+    const k = up.findIndex(x => winOf(x.pk) !== null && winOf(x.pk) !== w);
+    return {left:0, next: k >= 0 ? k+1 : 0, used: w !== null};
   }
   /* ---- banco e sorteio ---- */
   const keyOf = q => (q.q || q.title || (q.clues||[]).join('|')).slice(0,80);
@@ -528,7 +597,7 @@ function startHost(){
       steps.push({kind:'board'});
     } else {
       finalMode = 'climb';
-      steps.push({kind:'intro', title:'Final · Escalada', intro:'Quem foi melhor começa mais alto. Acertou, sobe! O mais rápido sobe dois degraus. Quem chegar ao topo primeiro ganha a coroa!'});
+      steps.push({kind:'intro', title:'Final · Corrida ao Centro da Teia', intro:'Quem foi mais longe na trilha larga mais perto do centro. Acertou, avança um anel; o mais rápido avança dois. Quem chegar primeiro ao Centro da Teia ganha a coroa!'});
       steps.push({kind:'climbstart'});
       cl.slice(classicN*2).forEach(q => { steps.push({kind:'q', type:'climb', q}); steps.push({kind:'climb'}); });
     }
@@ -546,12 +615,11 @@ function startHost(){
   buildSteps();
 
   $('#file').onchange = async e => {
-    try { const d = JSON.parse(await e.target.files[0].text()); bank = d.rounds ? convertOld(d) : d; buildSteps(); idx = 0; show();
+    try { const txt = await e.target.files[0].text(); const d = JSON.parse(txt); bank = d.rounds ? convertOld(d) : d; saveBank(txt); buildSteps(); idx = 0; show();
       const n = Object.values(bank).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0);
       say(`Banco carregado: ${n} perguntas! Cada partida sorteia perguntas e minijogos diferentes.`); }
     catch(err){ say('Arquivo inválido: ' + err.message); }
   };
-  function convertOld(d){ const b = {}; d.rounds.forEach(r => (b[r.type]=b[r.type]||[]).push(...r.questions)); return b; }
 
   /* ---- rede ---- */
   const customBroker = params.get('broker');
@@ -595,15 +663,12 @@ function startHost(){
       sendPhase(conn);
     } else if (!conn.pid || !players[conn.pid]) { return; }
     else if (m.t==='power' && cur && cur.stage==='prep'){
-      if (!cur.eligible.includes(conn.pid) || cur.decided[conn.pid]) return;
-      const v = m.v||{};
-      if (v.kind==='help') cur.powers[conn.pid] = {kind:'help'};
-      else if (v.kind==='prank' && PRANKS[v.type] && players[v.target] && v.target!==conn.pid) cur.powers[conn.pid] = {kind:'prank', type:v.type, target:v.target};
-      else if (v.kind!=='save') return;
-      cur.decided[conn.pid] = true;
-      if (cur.powers[conn.pid]) players[conn.pid].pblock = Math.floor(cur.s.pk/3);
+      if (!cur.eligible.includes(conn.pid) || cur.decided[conn.pid] || (m.v||{}).kind!=='use') return;
+      const p = players[conn.pid], type = p.pw.type, pw = {type};
+      if (!POWERS[type].self){ const rivals = Object.keys(players).filter(x => x!==conn.pid); if (rivals.length) pw.target = pick(rivals); else pw.type = 'help'; }
+      cur.powers[conn.pid] = pw; cur.decided[conn.pid] = true; p.pw.used = true;
       renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid));
-      const p = players[conn.pid]; p.conn && sendPhase(p.conn);
+      p.conn && sendPhase(p.conn);
     } else if (m.t==='answer' && cur && cur.stage==='open' && (m.qid===undefined || m.qid===idx)){
       if (cur.answers[conn.pid] !== undefined) return;
       cur.answers[conn.pid] = {v:m.v, at:Date.now(), clue:cur.clue||0};
@@ -626,9 +691,9 @@ function startHost(){
       ph.ends = Math.max(0, (cur.stage==='prep' ? cur.prepEnd : deadline) - Date.now());
       ph.mine = cur.answers[conn.pid] ? cur.answers[conn.pid].v : null;
       if (cur.stage==='prep'){
-        ph.prepMs = cur.prepMs; ph.eligible = cur.eligible.includes(conn.pid); ph.pleft = 3 - cur.s.pk%3;
-        ph.prank = cur.prankFor[conn.pid]; ph.chosen = !!cur.decided[conn.pid]; ph.used = cur.powers[conn.pid] || null;
-        ph.rivals = Object.values(players).filter(x=>x!==p).map(x=>({pid:x.pid, name:x.name, avatar:x.avatar}));
+        ph.prepMs = cur.prepMs; ph.eligible = cur.eligible.includes(conn.pid); ph.label = stepLabel(cur.s);
+        ph.ptype = p && p.pw ? p.pw.type : null; ph.chosen = !!cur.decided[conn.pid];
+        const u = cur.powers[conn.pid]; ph.used = u ? {type:u.type, target: u.target && players[u.target] ? players[u.target].avatar + ' ' + players[u.target].name : null} : null;
       }
       if (cur.stage==='open'){
         if (q.options) ph.options = q.options;
@@ -651,9 +716,8 @@ function startHost(){
     const me = players[conn.pid];
     if (ph.kind==='bet') setTimeout(()=>onMsg(conn,{t:'bet', v:Math.round(ph.max*Math.random()/50)*50}), 500+Math.random()*3000);
     if (ph.kind!=='q') return;
-    if (ph.stage==='prep' && ph.eligible && !ph.chosen){
-      const r = ph.rivals.length ? pick(ph.rivals) : null, use = Math.random()<0.4 || ph.pleft===1;
-      setTimeout(()=>onMsg(conn,{t:'power', v: !use ? {kind:'save'} : (Math.random()<0.4 || !r) ? {kind:'help'} : {kind:'prank', type:ph.prank, target:r.pid}}), 500+Math.random()*4000);
+    if (ph.stage==='prep' && ph.eligible && !ph.chosen && Math.random()<0.45){
+      setTimeout(()=>onMsg(conn,{t:'power', v:{kind:'use'}}), 300+Math.random()*3500);
     }
     if (ph.stage==='open' && !ph.answered){
       const q = cur.q, smart = Math.random()<0.6; let v;
@@ -688,7 +752,7 @@ function startHost(){
   function show(){
     clearInterval(timerId);
     const s = steps[idx] || {kind:'lobby'};
-    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', s.kind==='board' || s.kind==='breath'); document.body.classList.toggle('lobbyview', s.kind==='lobby');
+    const st = $('#stage'); st.innerHTML=''; $('#host').classList.toggle('boardview', ['board','breath','climbstart','climb'].includes(s.kind)); document.body.classList.toggle('lobbyview', s.kind==='lobby');
     $('#progress').textContent = s.kind==='lobby' ? '' : stepLabel(s.kind==='reveal' ? steps[idx-1] : s);
     $('#next').textContent = s.kind==='lobby' ? 'Começar ▶' : s.kind==='podium' ? 'Fim' : 'Avançar ▶';
     if (s.kind==='lobby'){ say(LINES.lobby[0]); return lobby(st); }
@@ -726,23 +790,22 @@ function startHost(){
            sortItems: type==='sort'?shuffle(q.items):null,
            rightOrder: type==='match'?shuffle([...q.pairs.keys()]):null, prankFor:{}};
     if (cur.stage==='prep'){
-      const block = Math.floor(s.pk/3), pleft = 3 - s.pk%3;
-      cur.eligible = Object.keys(players).filter(pid => players[pid].pblock !== block);
+      const w = winOf(s.pk);
+      if (w !== null) Object.values(players).forEach(p => givePower(p, w));
+      cur.eligible = w === null ? [] : Object.keys(players).filter(pid => !players[pid].pw.used);
       cur.decided = {};
-      cur.eligible.forEach(pid => cur.prankFor[pid] = pick(Object.keys(PRANKS)));
-      const pt = cur.prepMs = cur.eligible.length ? PREP_MS : READY_MS; cur.prepEnd = Date.now() + pt;
-      if (!cur.eligible.length) say(pick(['Leiam com calma... as opções já vêm!', 'Atenção na pergunta!', 'Valendo daqui a pouco!']));
-      else if (s.pk%3===0) say('Poder novo pra todo mundo! ⚡ Use agora ou guarde para as próximas.');
-      else if (pleft===1) say('Última chance de usar o poder deste bloco! ⚡');
-      else say(pick(LINES.prep));
-      st.innerHTML = `${type==='climb'?'<span class="tag">Escalada</span>':''}
-        ${cur.eligible.length ? `<div class="powerbar">⚡ Hora do poder! <small>${pleft===1 ? 'última chance de usar' : 'use agora ou guarde'}</small></div>` : '<div class="powerbar soft">👀 Leia a pergunta</div>'}
-        <div class="qcard">${esc(q.q)}</div>
-        <div class="timerrow"><div class="timer"><div id="bar"></div></div><span id="secs"></span></div>
-        ${cur.eligible.length ? '<div class="mid">Escolha no celular: ajuda pra você ou pegadinha pra alguém</div>' : ''}<div class="players" id="done"></div>`;
+      const pt = cur.prepMs = PREP_MS; cur.prepEnd = Date.now() + pt;
+      if (cur.eligible.length && s.pk%3===0) say('Poder novo no celular! ⚡ Um toque pra usar. Vale pelas próximas 3 perguntas.');
+      else if (cur.eligible.length) say(pick(['Quem ainda tem poder, é agora ou depois! ⚡', 'Um toque no celular e o poder está ativado!']));
+      else say(pick(['Preparados?', 'Dedo no celular!', 'Lá vem pergunta!', 'Atenção, atenção!']));
+      st.innerHTML = `${type==='climb'?'<span class="tag">Corrida ao Centro</span>':''}
+        <div class="countin"><div class="cnum" id="cnum">5</div><div class="clbl">${esc(stepLabel(s))}</div></div>
+        ${cur.eligible.length ? '<div class="powerbar">⚡ Quem tem poder: um toque no celular para usar</div>' : '<div class="powerbar soft">Prepare o dedo! A pergunta já vem.</div>'}
+        <div class="players" id="done"></div>`;
       renderDone(pid => !!cur.decided[pid], pid => cur.eligible.includes(pid)); broadcastPhase();
-      timerId = setInterval(() => { const left = cur.prepEnd-Date.now(); tick(left, pt);
-        if (left<=0 || (cur.eligible.length && cur.eligible.every(pid => cur.decided[pid] || !players[pid]))) openQuestion(); }, 100);
+      timerId = setInterval(() => { const left = cur.prepEnd-Date.now(); const n = Math.max(1, Math.ceil(left/1000));
+        const c = $('#cnum'); if (c && c.textContent !== String(n)){ c.textContent = n; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+        if (left<=0) openQuestion(); }, 100);
       return;
     }
     openQuestion();
@@ -754,12 +817,14 @@ function startHost(){
     // aplica poderes
     cur.effects = {}; cur.hide = {}; const pranked = [];
     for (const [pid, pw] of Object.entries(cur.powers)){
-      if (pw.kind==='help' && q.options){ cur.hide[pid] = shuffle(q.options.map((_,i)=>i).filter(i=>i!==q.answer)).slice(0,2); }
-      if (pw.kind==='prank'){ (cur.effects[pw.target] = cur.effects[pw.target]||[]).push(pw.type); pranked.push(`${players[pw.target].avatar}${PRANKS[pw.type].icon}`); }
+      const P = POWERS[pw.type], who = players[pid]; if (!P || !who) continue;
+      if (pw.type==='help' && q.options){ cur.hide[pid] = shuffle(q.options.map((_,i)=>i).filter(i=>i!==q.answer)).slice(0,2); }
+      if (pw.target && players[pw.target]){ (cur.effects[pw.target] = cur.effects[pw.target]||[]).push(pw.type); pranked.push(`${who.avatar} ${P.icon}→ ${players[pw.target].avatar}`); }
+      else pranked.push(`${who.avatar} ${P.icon}`);
     }
-    say(hasPowers(type) && pranked.length ? `Pegadinhas lançadas: ${pranked.join(' ')}` : pick(['mini','tap','sort','match'].includes(type) ? LINES.mini : LINES.q));
+    say(hasPowers(type) && pranked.length ? `Poderes: ${pranked.join(' · ')}` : pick(['mini','tap','sort','match'].includes(type) ? LINES.mini : LINES.q));
     const st = $('#stage'); let html = '';
-    if (type==='climb') html += '<span class="tag">Escalada</span>';
+    if (type==='climb') html += '<span class="tag">Corrida ao Centro</span>';
     if (type==='clues') html += `<div class="mid">Quem sou eu?</div><div class="clues" id="clues"></div>`;
     else if (type==='sort') html += `<div class="qcard">${esc(q.title)}</div><div class="mid">${esc(q.left)} ⬅️ ou ➡️ ${esc(q.right)}? Jogue no celular!</div>`;
     else if (type==='match') html += `<div class="qcard">${esc(q.title)}</div><div class="mid">Ligue os pares no celular!</div>`;
@@ -803,10 +868,14 @@ function startHost(){
   function score(){
     const {q, type, answers, start, time} = cur;
     const P = players; Object.values(P).forEach(p => p.lastGain = 0);
+    const pwOf = pid => cur.powers && cur.powers[pid] ? cur.powers[pid].type : null;
     const speed = a => Math.max(0, 1 - (a.at-start)/time);
     const rankPrize = (list, prizes, floor) => { let place=0; list.forEach((x,i)=>{ if(i>0 && x.d!==list[i-1].d) place=i; P[x.pid].lastGain = prizes[place] ?? floor; }); };
     if (type==='classic'){
-      for (const [pid,a] of Object.entries(answers)) if (a.v===q.answer) P[pid].lastGain = 500 + Math.round(500*speed(a));
+      for (const [pid,a] of Object.entries(answers)) if (a.v===q.answer){
+        P[pid].lastGain = 500 + Math.round(500*(pwOf(pid)==='clock' ? 1 : speed(a)));
+        if (pwOf(pid)==='double') P[pid].lastGain *= 2;
+      }
     } else if (type==='clues'){
       const n = q.clues.length;
       for (const [pid,a] of Object.entries(answers)) if (a.v===q.answer) P[pid].lastGain = Math.round(1000*(n - a.clue + 1)/n) + Math.round(100*speed(a));
@@ -835,9 +904,10 @@ function startHost(){
     } else if (type==='final'){
       for (const p of Object.values(P)){ const a = answers[p.pid]; p.lastGain = (a && a.v===q.answer) ? (p.bet||0) + 300 : -(p.bet||0); }
     } else if (type==='climb'){
+      climb.prevStep = {...climb.step};
       const right = Object.entries(answers).filter(([,a])=>a.v===q.answer).sort((x,y)=>x[1].at-y[1].at);
-      right.forEach(([pid],i) => { const up = i===0 ? 2 : 1; climb.step[pid] = Math.min(climb.top, (climb.step[pid]||0)+up); P[pid].lastGain = 300; P[pid].lastUp = up; });
-      Object.keys(P).forEach(pid => { if (!right.find(r=>r[0]===pid)) P[pid].lastUp = 0; });
+      right.forEach(([pid],i) => { const up = (i===0 || pwOf(pid)==='clock' ? 2 : 1) + (pwOf(pid)==='double' ? 1 : 0); climb.step[pid] = Math.min(climb.top, (climb.step[pid]||0)+up); P[pid].lastGain = 300; P[pid].lastUp = up; });
+      Object.keys(P).forEach(pid => { P[pid].prevStep = climb.prevStep[pid]; if (!right.find(r=>r[0]===pid)) P[pid].lastUp = 0; });
     }
     Object.values(P).forEach(p => { if (p.double && p.lastGain>0 && type!=='final' && type!=='climb'){ p.lastGain*=2; p.doubled=true; p.double=false; } else p.doubled=false; p.score += p.lastGain; });
   }
@@ -873,78 +943,130 @@ function startHost(){
     return r;
   }
 
-  /* ---- Final: Escalada ---- */
-  function climbStart(st){
-    cur = null; const r = Object.values(players).sort((a,b)=>b.score-a.score);
-    climb = {top:7, step:{}, winner:null};
-    r.forEach((p,i) => climb.step[p.pid] = i<3 ? 2 : i<6 ? 1 : 0);
-    say('Os três primeiros começam no degrau 2, os próximos três no degrau 1. Bora subir!');
-    st.innerHTML = pyramid(); broadcastPhase();
-  }
-  function pyramid(){
-    let h = '<div class="pyr">';
-    for (let lv=0; lv<=climb.top; lv++){
-      const here = Object.values(players).filter(p=>(climb.step[p.pid]||0)===lv).map(p=>p.avatar).join(' ');
-      h += `<div class="lv ${lv===climb.top?'top':''}" style="width:${100-lv*9}%">${lv===climb.top?'👑':lv} ${here}</div>`;
-    }
-    return h + '</div>';
-  }
-  function climbShow(st){
-    const q = cur.q;
-    const ups = Object.values(players).filter(p=>p.lastUp).map(p=>`${p.avatar} +${p.lastUp}`).join(' · ');
-    const atTop = Object.values(players).filter(p=>climb.step[p.pid]>=climb.top).sort((a,b)=> (cur.answers[a.pid]?.at||0)-(cur.answers[b.pid]?.at||0));
-    st.innerHTML = `<div class="mid">${esc(q.q)} → <b>${esc(q.options[q.answer])}</b></div>${pyramid()}<div class="mid">${ups||'Ninguém subiu dessa vez!'}</div>`;
-    const lastClimb = !steps.slice(idx+1).some(s=>s.kind==='q');
-    if (atTop.length || lastClimb){
-      climb.winner = atTop[0] || Object.values(players).sort((a,b)=>(climb.step[b.pid]-climb.step[a.pid]) || (b.score-a.score))[0];
-      if (climb.winner){ climb.winner.score += 2000; say(`${climb.winner.avatar} ${climb.winner.name} chegou ao topo e ganhou a coroa! +2000 pontos! 👑`); }
-      idx = steps.findIndex(s=>s.kind==='podium') - 1;  // próximo avanço vai ao pódio
-    } else say(ups ? 'Subiu, subiu!' : 'Ninguém subiu... próxima!');
-    broadcastPhase();
-  }
-
-  /* ---- Tabuleiro ---- */
-  const CELLS = 30, PTS_PER_CELL = 800;
-  const SPECIAL = {5:'⭐',11:'🔥',17:'⭐',23:'🔥',29:'🏁'};
+  /* ---- Tabuleiro: a trilha em espiral até o Centro da Teia ---- */
+  const CELLS = 28, PTS_PER_CELL = 400, CX = 500, CY = 500, RIN = 150, ROUT = 455;
+  const SPECIAL = {4:'⭐', 9:'🔥', 14:'⭐', 19:'🔥', 24:'⭐'};
   const cellOf = p => Math.min(CELLS-1, Math.max(0, Math.floor(p.score/PTS_PER_CELL)));
-  function cellXY(i){ const cols=10, row=Math.floor(i/cols), c=i%cols, col=row%2? cols-1-c : c; return [60+col*98, 60+row*120]; }
+  const CELLXY = (() => {   // pontos equidistantes numa espiral de 2 voltas
+    const pts = [], N = 2000, turns = 2;
+    for (let i=0;i<=N;i++){ const t=i/N, a=-Math.PI/2 + t*turns*2*Math.PI, r=ROUT-(ROUT-RIN)*t; pts.push([CX+r*Math.cos(a), CY+r*Math.sin(a)]); }
+    const acc=[0]; for (let i=1;i<pts.length;i++) acc.push(acc[i-1]+Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]));
+    const out=[]; let j=0; for (let c=0;c<CELLS;c++){ const L=acc[acc.length-1]*c/(CELLS-1); while (j<acc.length-1 && acc[j]<L) j++; out.push(pts[j]); }
+    return {cells: out, path: pts.filter((_,i)=>i%10===0)};
+  })();
+  const pawnOff = (p) => { const list = Object.keys(players), k = list.indexOf(p.pid), n = Math.max(1, list.length); const a = k*2*Math.PI/n; return [16*Math.cos(a), 16*Math.sin(a)]; };
+  function webSVG(mode){
+    let g = `<svg viewBox="0 0 1000 1000" class="websvg"><defs><radialGradient id="cg"><stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#f9b000"/></radialGradient></defs>`;
+    for (let k=0;k<12;k++){ const a=k*Math.PI/6; g+=`<line x1="${CX}" y1="${CY}" x2="${CX+490*Math.cos(a)}" y2="${CY+490*Math.sin(a)}" class="spoke"/>`; }
+    for (let r=120;r<=490;r+=74){ let pts=''; for (let k=0;k<12;k++){ const a=k*Math.PI/6; pts+=`${CX+r*Math.cos(a)},${CY+r*Math.sin(a)} `; } g+=`<polygon points="${pts}" class="ring"/>`; }
+    if (mode==='trail'){
+      g += `<polyline points="${CELLXY.path.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" class="trail"/>`;
+      CELLXY.cells.forEach(([x,y],i) => {
+        const sp = SPECIAL[i];
+        g += `<circle cx="${x}" cy="${y}" r="27" class="cell ${sp?'sp':''} ${i===0?'start':''}"/>`;
+        g += `<text x="${x}" y="${y+(sp?10:8)}" text-anchor="middle" class="ctext ${sp?'sp':''}">${i===0?'🚩':sp||i}</text>`;
+      });
+    } else {   // escalada: 7 anéis até o centro
+      for (let lv=0; lv<climb.top; lv++){ const r = climbR(lv); g += `<circle cx="${CX}" cy="${CY}" r="${r}" class="lvring"/><text x="${CX}" y="${CY-r+26}" text-anchor="middle" class="lvtext">${lv}</text>`; }
+    }
+    g += `<circle cx="${CX}" cy="${CY}" r="${mode==='trail'?95:70}" fill="url(#cg)" class="center"/>`;
+    g += `<text x="${CX}" y="${CY-6}" text-anchor="middle" class="ctitle">${mode==='trail'?'🕸️':'👑'}</text><text x="${CX}" y="${CY+34}" text-anchor="middle" class="csub">Centro da Teia</text>`;
+    Object.values(players).forEach(p => { g += `<g class="pawn" data-pid="${esc(p.pid)}"><circle r="27"/><text y="11" text-anchor="middle">${p.avatar}</text></g>`; });
+    return g + `</svg>`;
+  }
+  const climbR = lv => lv >= climb.top ? 0 : 450 - lv*(450-95)/climb.top;
+  function climbXY(p, lv){ const list = Object.keys(players), k = list.indexOf(p.pid), a = -Math.PI/2 + k*2*Math.PI/Math.max(1,list.length), r = climbR(lv);
+    return lv >= climb.top ? [CX + 30*Math.cos(a), CY - 60 + 30*Math.sin(a)] : [CX + r*Math.cos(a), CY + r*Math.sin(a)]; }
+  function placePawn(p, xy, animate){
+    const el = document.querySelector(`.pawn[data-pid="${CSS.escape(p.pid)}"]`); if (!el) return;
+    el.style.transition = animate ? 'transform .28s ease-in-out' : 'none';
+    el.style.transform = `translate(${xy[0]}px, ${xy[1]}px)`;
+  }
+  /* anima cada peão casa a casa (para frente ou para trás) */
+  function animateTrail(moves){
+    moves.forEach(({p, from, to}, k) => {
+      const [ox,oy] = pawnOff(p), at = c => [CELLXY.cells[c][0]+ox, CELLXY.cells[c][1]+oy];
+      placePawn(p, at(from), false);
+      if (from === to) return;
+      const dir = to > from ? 1 : -1; let c = from;
+      setTimeout(() => { const t = setInterval(() => { c += dir; placePawn(p, at(c), true);
+        const el = document.querySelector(`.pawn[data-pid="${CSS.escape(p.pid)}"]`); el && el.classList.add('hop'); setTimeout(()=>el && el.classList.remove('hop'), 260);
+        if (c === to) clearInterval(t); }, 300); }, 400 + k*250);
+    });
+  }
   function board(st, breath){
-    cur = null; const notes = [];
+    cur = null; const notes = [], moves = [];
     Object.values(players).forEach(p => {
       const from = p.cell||0, to = cellOf(p); p.hit = p.hit || {};
       for (let c=from+1; c<=to; c++){
         if (p.hit[c]) continue; if (SPECIAL[c]) p.hit[c] = true;
-        if (SPECIAL[c]==='⭐'){ p.score += 300; notes.push(`${p.avatar} ${p.name} caiu na estrela: +300!`); }
+        if (SPECIAL[c]==='⭐'){ p.score += 300; notes.push(`${p.avatar} ${p.name} achou uma estrela: +300!`); }
         if (SPECIAL[c]==='🔥'){ p.double = true; notes.push(`${p.avatar} ${p.name} pegou fogo: pontos em dobro na próxima!`); }
       }
-      p.cell = cellOf(p);
+      p.cell = cellOf(p); moves.push({p, from, to: p.cell});
     });
     const nextIntro = steps.slice(idx+1).find(x=>x.kind==='intro' || x.kind==='q');
-    if (breath) say(notes.length ? notes.join(' ') : pick(BREATH));
-    else say(notes.length ? notes.join(' ') : pick(['Olha como está a trilha!', 'A disputa está acirrada!', 'Quem vai alcançar a bandeira?']));
-    let svg = `<svg viewBox="-40 -40 1120 460">`;
-    for (let i=0;i<CELLS-1;i++){ const [x1,y1]=cellXY(i),[x2,y2]=cellXY(i+1); svg+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#f9b000" stroke-opacity=".5" stroke-width="10"/>`; }
-    for (let i=0;i<CELLS;i++){ const [x,y]=cellXY(i);
-      svg+=`<circle cx="${x}" cy="${y}" r="36" fill="${SPECIAL[i]?'#f9b000':'#1a3fa8'}" stroke="#fff" stroke-width="3"/>`;
-      svg+=`<text x="${x}" y="${y+10}" text-anchor="middle" font-size="28" fill="${SPECIAL[i]?'#1a1a1a':'#d0e0e3'}">${SPECIAL[i]||i+1}</text>`; }
-    const byCell = {};
-    Object.values(players).forEach(p => (byCell[p.cell]=byCell[p.cell]||[]).push(p));
-    for (const [c,ps] of Object.entries(byCell)){ const [x,y]=cellXY(+c);
-      const n = ps.length, r = n>1 ? 26+4*n : 0, fs = n>4 ? 30 : 42;
-      ps.forEach((p,k)=>{ const a = -Math.PI/2 + k*(2*Math.PI/n);
-        const px = x+r*Math.cos(a), py = y+r*Math.sin(a);
-        svg+=`<circle cx="${px}" cy="${py}" r="${fs*.62}" fill="#fff" stroke="#f39200" stroke-width="3"/><text x="${px}" y="${py+fs/3}" text-anchor="middle" font-size="${fs*.85}">${p.avatar}</text>`; }); }
-    svg += `</svg>`;
-    st.innerHTML = (breath ? `<div class="breath"><b>☕ Hora do respiro!</b> <span>${nextIntro?.kind==='intro' ? 'A seguir: ' + esc(nextIntro.title) : 'A seguir: mais perguntas'}</span></div>` : '') + `<div class="mid">⭐ = +300 pontos · 🔥 = pontos em dobro na próxima · 1 casa = ${PTS_PER_CELL} pontos</div><div class="board">${svg}</div>
-      <div class="score compact">${ranking().map((p,i)=>`<div><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score}</b></div>`).join('')}</div>`;
+    if (breath) say(notes.length ? 'Teve estrela e fogo na trilha! Olha aí do lado. ⭐🔥' : pick(BREATH));
+    else say(notes.length ? 'Teve estrela e fogo na trilha! ⭐🔥' : pick(['Olha como está a trilha!', 'Quem chega mais perto do centro da teia?', 'A disputa está acirrada!']));
+    st.innerHTML = (breath ? `<div class="breath"><b>☕ Hora do respiro!</b> <span>${nextIntro?.kind==='intro' ? 'A seguir: ' + esc(nextIntro.title) : 'A seguir: mais perguntas'}</span></div>` : '') +
+      `<div class="webwrap"><div class="webbox">${webSVG('trail')}</div>
+        <div class="webside"><div class="story">Cada acerto leva vocês pela trilha da teia. Quem chegar mais perto do <b>Centro da Teia</b> larga na frente na grande final.</div>
+          ${notes.length ? `<div class="notes">${notes.map(n=>`<div>${esc(n)}</div>`).join('')}</div>` : ''}
+          <div class="legend"><span>⭐ +300 pontos</span><span>🔥 dobro na próxima</span><span>1 casa = ${PTS_PER_CELL} pts</span></div>
+          <div class="rank ${Object.keys(players).length>7?'two':''}">${ranking().map((p,i)=>`<div class="${i<3?'top':''}"><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score.toLocaleString('pt-BR')}</b></div>`).join('')}</div></div></div>`;
+    animateTrail(moves);
+    broadcastPhase();
+  }
+
+  /* ---- Final: Escalada até o Centro da Teia (mesmo tabuleiro) ---- */
+  function climbStart(st){
+    cur = null; const r = Object.values(players).sort((a,b)=>b.score-a.score);
+    climb = {top:7, step:{}, prevStep:{}, winner:null};
+    r.forEach((p,i) => climb.step[p.pid] = i<3 ? 2 : i<6 ? 1 : 0);
+    say('Grande final! Quem foi melhor na trilha larga mais perto do centro. Acertou, avança um anel; o mais rápido avança dois!');
+    climbView(st, 'Grande final: corrida até o Centro da Teia', true);
+    broadcastPhase();
+  }
+  function climbView(st, title, fromEdge){
+    st.innerHTML = `<div class="webwrap"><div class="webbox">${webSVG('climb')}</div>
+      <div class="webside"><div class="story"><b>${esc(title)}</b></div>
+        <div class="legend"><span>Acertou: +1 anel</span><span>Mais rápido: +2</span><span>Centro = 👑 +2000</span></div>
+        <div class="rank">${Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map(p=>`<div><span>${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}${p.lastUp?` <span class="gain">+${p.lastUp}</span>`:''}</b></div>`).join('')}</div></div></div>`;
+    Object.values(players).forEach((p,k) => {
+      const to = climb.step[p.pid]||0, from = fromEdge ? 0 : (climb.prevStep[p.pid] ?? to);
+      placePawn(p, climbXY(p, from), false);
+      if (from !== to) setTimeout(() => placePawn(p, climbXY(p, to), true), 500 + k*150);
+    });
+  }
+  function climbShow(st){
+    const q = cur.q;
+    const atTop = Object.values(players).filter(p=>climb.step[p.pid]>=climb.top).sort((a,b)=> (cur.answers[a.pid]?.at||0)-(cur.answers[b.pid]?.at||0));
+    climbView(st, `${q.q} → ${q.options[q.answer]}`, false);
+    document.querySelectorAll('.pawn').forEach(el => el.style.transitionDuration = '.9s');
+    const ups = Object.values(players).filter(p=>p.lastUp).length;
+    const lastClimb = !steps.slice(idx+1).some(s=>s.kind==='q');
+    if (atTop.length || lastClimb){
+      climb.winner = atTop[0] || Object.values(players).sort((a,b)=>(climb.step[b.pid]-climb.step[a.pid]) || (b.score-a.score))[0];
+      if (climb.winner){ climb.winner.score += 2000; say(`${climb.winner.avatar} ${climb.winner.name} chegou ao Centro da Teia e ganhou a coroa! +2000 pontos! 👑`); }
+      idx = steps.findIndex(s=>s.kind==='podium') - 1;  // próximo avanço vai ao pódio
+    } else say(ups ? 'Avançaram rumo ao centro!' : 'Ninguém avançou... próxima!');
     broadcastPhase();
   }
 
   function podium(st){
-    cur = null; const r = ranking(); say(pick(LINES.podium));
+    cur = null; const r = ranking(); say(pick(LINES.podium) + ' Quer jogar de novo? É só clicar em Nova partida.');
     st.innerHTML = `<div class="big">🏆 Pódio</div>
       <div class="score" style="grid-template-columns:1fr 1fr;width:70vw;font-size:3.4vh">${r.map((p,i)=>`<div><span>${['🥇','🥈','🥉'][i]||(i+1)+'º'} ${p.avatar} ${esc(p.name)}${climb&&climb.winner===p?' 👑':''}</span><b>${p.score}</b></div>`).join('')}</div>`;
+    st.insertAdjacentHTML('beforeend', '<button class="btn restart" id="restart">🔁 Nova partida</button><div class="src">Mesmos jogadores, perguntas novas sorteadas.</div>');
+    $('#restart').onclick = restartGame;
     broadcastPhase();
+  }
+
+  function restartGame(){
+    clearInterval(timerId); cur = null; climb = null;
+    Object.values(players).forEach(p => { p.score = 0; p.cell = 0; p.hit = {}; p.double = false; p.doubled = false; p.lastGain = 0; p.lastUp = 0; p.pw = null; p.bet = 0; p.betDone = false; });
+    buildSteps(); idx = 0; show(); broadcastPhase();
+    say('Nova partida! Os mesmos jogadores, perguntas novas. Quem chegar agora também pode entrar.');
   }
 
   /* ---- Painel do mestre (outra janela, mesmo navegador) ---- */
@@ -957,10 +1079,10 @@ function startHost(){
   $('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{});
   function stepLabel(s){
     if (!s) return '';
-    if (s.kind==='q' && s.type==='climb') return 'Final · Escalada';
+    if (s.kind==='q' && s.type==='climb') return 'Final · Corrida ao Centro';
     if (s.kind==='q'){ const isQ = x => x.kind==='q' && x.type!=='climb', n = steps.slice(0, steps.indexOf(s)+1).filter(isQ).length, tot = steps.filter(isQ).length;
-      return `Pergunta ${n}/${tot} · ${({classic:'Clássica',climb:'Escalada',final:'Final',estimate:'Mais ou menos',clues:'Dica a dica',timeline:'Linha do tempo',sort:'Isso ou aquilo',match:'Liga os pares',tap:'Puxa o fio'})[s.type]||s.type}`; }
-    return ({lobby:'Sala de espera', intro:s.title, reveal:'Resposta', board:'Tabuleiro', breath:'☕ Respiro', bet:'Apostas', climbstart:'Escalada: largada', climb:'Escalada: resultado', podium:'Pódio'})[s.kind] || s.kind;
+      return `Pergunta ${n}/${tot} · ${({classic:'Clássica',climb:'Corrida ao Centro',final:'Final',estimate:'Mais ou menos',clues:'Dica a dica',timeline:'Linha do tempo',sort:'Isso ou aquilo',match:'Liga os pares',tap:'Puxa o fio'})[s.type]||s.type}`; }
+    return ({lobby:'Sala de espera', intro:s.title, reveal:'Resposta', board:'Tabuleiro', breath:'☕ Respiro', bet:'Apostas', climbstart:'Final: largada', climb:'Final: resultado', podium:'Pódio'})[s.kind] || s.kind;
   }
   function answerText(q, type){
     if (!q) return '';
@@ -997,13 +1119,14 @@ function startHost(){
     if (m.cmd==='hello') return pushPanel();
     if (m.cmd==='next') next();
     if (m.cmd==='skip') skip();
+    if (m.cmd==='restart') restartGame();
     if (m.cmd==='breath'){ if (steps[idx+1]?.kind!=='breath') steps.splice(idx+1, 0, {kind:'breath'}); say('Pedido de respiro anotado! Vem logo depois desta tela.'); }
     if (m.cmd==='adj' && players[m.pid]){ players[m.pid].score += Number(m.d)||0; const p = players[m.pid]; p.conn && sendPhase(p.conn); }
     if (m.cmd==='kick' && players[m.pid]){ const p = players[m.pid]; kicked.add(m.pid); p.conn && send(p.conn, {t:'kicked'}); delete players[m.pid]; if (steps[idx]?.kind==='lobby') show(); }
     if (m.cmd==='voice') $('#voice').click();
     if (m.cmd==='bubble'){ bubbleOff = !bubbleOff; $('#bubble').classList.toggle('off', bubbleOff); }
     if (m.cmd==='say' && m.text) say(String(m.text).slice(0,200));
-    if (m.cmd==='bank'){ try { const d = JSON.parse(m.data); bank = d.rounds ? convertOld(d) : d; buildSteps(); idx = 0; show();
+    if (m.cmd==='bank'){ try { const d = JSON.parse(m.data); bank = d.rounds ? convertOld(d) : d; saveBank(m.data); buildSteps(); idx = 0; show();
       say(`Banco carregado: ${Object.values(bank).reduce((a,v)=>a+(Array.isArray(v)?v.length:0),0)} perguntas!`); } catch(err){ say('Arquivo inválido: ' + err.message); } }
     pushPanel();
   };
@@ -1091,8 +1214,8 @@ function startPlayer(code){
   }
   function badge(pw){
     const b = $('#ppow'); if (!pw) return;
-    if (pw.left) { b.textContent = `⚡ Você tem 1 poder · ${pw.left===1 ? 'última chance' : 'use em até ' + pw.left + ' perguntas'}`; b.className = 'on'; }
-    else if (pw.next) { b.textContent = `⚡ Poder usado · outro em ${pw.next} pergunta${pw.next>1?'s':''}`; b.className = ''; }
+    if (pw.left && pw.type) { b.textContent = `${POWERS[pw.type].icon} ${POWERS[pw.type].name} · ${pw.left===1 ? 'última chance' : 'vale ' + pw.left + ' perguntas'}`; b.className = 'on'; }
+    else if (pw.next) { b.textContent = `⚡ Próximo poder em ${pw.next} pergunta${pw.next>1?'s':''}`; b.className = ''; }
     else { b.textContent = ''; b.className = ''; }
   }
   let wakeLock = null;
@@ -1158,8 +1281,8 @@ function startPlayer(code){
     if (m.kind==='intro') return card('👀', 'Nova rodada!', 'Olhe a TV para ver as regras.');
     if (m.kind==='board') return card('🗺️', 'Olhe o tabuleiro na TV', pos);
     if (m.kind==='breath') return card('☕', 'Respiro!', pos + ' Pega um petisco, o jogo volta quando o mestre mandar.', 'breathc');
-    if (m.kind==='climbstart') return card('🧗', 'Escalada!', 'Olhe na TV em qual degrau você começa.');
-    if (m.kind==='climb') return card(m.gain>0 ? '🧗' : '😅', m.gain>0 ? 'Subiu!' : 'Não subiu dessa vez', m.right ? 'Resposta: ' + m.right : '', m.gain>0 ? 'pgood' : 'pbad');
+    if (m.kind==='climbstart') return card('🕸️', 'Grande final!', 'Corrida até o Centro da Teia. Olhe na TV em qual anel você larga.');
+    if (m.kind==='climb') return card(m.gain>0 ? '🏃' : '😅', m.gain>0 ? 'Avançou rumo ao centro!' : 'Não avançou dessa vez', m.right ? 'Resposta: ' + m.right : '', m.gain>0 ? 'pgood' : 'pbad');
     if (m.kind==='podium') return card(m.rank===1 ? '🏆' : m.rank<=3 ? '🥇🥈🥉'.slice((m.rank-1)*2, m.rank*2) : '🎉', 'Fim de jogo!', m.rank ? `Você ficou em ${m.rank}º lugar. Obrigado por jogar!` : '', 'pgood');
     if (m.kind==='reveal'){
       if (sameQ && document.querySelector('.pcard.revealed')) return;
@@ -1183,35 +1306,19 @@ function startPlayer(code){
     if (m.kind!=='q') return;
     if (m.stage==='closed') return card('⏰', 'Tempo esgotado!', 'Olhe a resposta na TV.');
     if (m.stage==='prep'){
-      const pr = PRANKS[m.prank], last = m.pleft===1;
-      const readCard = (icon, t, sub) => { card(icon, t, sub); if (m.qtext) v.querySelector('.pcard').insertAdjacentHTML('beforeend', `<div class="pq">${esc(m.qtext)}</div>`); countdown(m.ends, m.prepMs); };
-      if (!m.chosen && m.eligible && sameQ && v.querySelector('.pchoice')) return;   // não apaga a escolha em andamento
-      if (!m.eligible) return readCard('👀', 'Leia a pergunta', m.pw && m.pw.next ? `Seu próximo poder chega em ${m.pw.next} pergunta(s).` : 'As opções aparecem já já.');
-      if (m.chosen) return readCard(m.used ? (m.used.kind==='help' ? '🛡️' : PRANKS[m.used.type].icon) : '💾',
-        m.used ? (m.used.kind==='help' ? 'Ajuda 50/50 ativada!' : 'Pegadinha lançada! 😈') : 'Poder guardado', m.used ? 'Prepare o dedo!' : `Você ainda pode usar ${last ? '— ops, era a última chance!' : 'numa das próximas perguntas.'}`);
       clearFx(); clearTop();
-      const step1 = () => {
-        v.innerHTML = `<div class="pchoice"><div class="pico">⚡</div><div class="msg">Você tem 1 poder</div>
-          <div class="psub">${last ? 'Última chance de usar neste bloco!' : `Vale nesta e em mais ${m.pleft-1} pergunta(s).`}</div>
-          ${m.qtext ? `<div class="pq">${esc(m.qtext)}</div>` : ''}
-          <button class="btn bigbtn" id="use">⚡ Usar agora</button>
-          <button class="btn sec bigbtn" id="save">${last ? 'Não usar' : '💾 Guardar pra depois'}</button></div>`;
-        countdown(m.ends - (Date.now()-t0), m.prepMs);
-        $('#use').onclick = step2;
-        $('#save').onclick = () => conn.send({t:'power', v:{kind:'save'}});
-      };
-      const step2 = () => {
-        v.innerHTML = `<div class="pchoice"><div class="msg">Qual poder?</div>
-          <button class="pwopt help" id="ph"><b>🛡️ Ajuda 50/50</b><span>Some duas respostas erradas no seu celular</span></button>
-          <div class="pwopt prank"><b>${pr.icon} Pegadinha: ${pr.name}</b><span>${esc(pr.desc)}. Em quem?</span>
-            <div class="tgt">${m.rivals.map(r=>`<button data-p="${esc(r.pid)}">${r.avatar}<br>${esc(r.name)}</button>`).join('') || '<i>Ninguém para pegar 😅</i>'}</div></div>
-          <button class="btn sec" id="back">← Voltar</button></div>`;
-        countdown(m.ends - (Date.now()-t0), m.prepMs);
-        $('#ph').onclick = () => conn.send({t:'power', v:{kind:'help'}});
-        $('#back').onclick = step1;
-        v.querySelectorAll('.tgt button').forEach(b => b.onclick = () => conn.send({t:'power', v:{kind:'prank', type:m.prank, target:b.dataset.p}}));
-      };
-      const t0 = Date.now(); buzz(60); step1();
+      const P = m.ptype ? POWERS[m.ptype] : null, U = m.used ? POWERS[m.used.type] : null;
+      let pw = '';
+      if (m.chosen && U) pw = `<div class="pwbtn on"><span class="pi">${U.icon}</span><b>${esc(U.name)} ativado!</b><small>${m.used.target ? 'Caiu em ' + esc(m.used.target) + ' 😈' : 'Agora é acertar!'}</small></div>`;
+      else if (m.eligible && P) pw = `<button class="pwbtn" id="use"><span class="pi">${P.icon}</span><b>Usar ${esc(P.name)}</b><small>${esc(P.desc)}</small></button>
+        <div class="psub">Um toque e pronto. ${m.pw && m.pw.left===1 ? 'Última chance de usar este poder!' : 'Se não tocar, ele fica para a próxima.'}</div>`;
+      else if (m.pw && m.pw.next) pw = `<div class="psub">⚡ Próximo poder em ${m.pw.next} pergunta${m.pw.next>1?'s':''}</div>`;
+      v.innerHTML = `<div class="prepc"><div class="psub">${esc(m.label||'')}</div><div class="cnum" id="pcd">5</div><div class="msg">Prepare-se!</div>${pw}</div>`;
+      const end = Date.now() + m.ends;
+      const f = () => { const n = Math.max(1, Math.ceil((end-Date.now())/1000)); const c = $('#pcd'); if (c && c.textContent !== String(n)) c.textContent = n; };
+      f(); cdTimer = setInterval(f, 150);
+      const b = $('#use'); if (b) b.onclick = () => { conn.send({t:'power', v:{kind:'use'}}); buzz(60); b.classList.add('on'); b.disabled = true; b.querySelector('b').textContent = P.name + ' ativado!'; b.querySelector('small').textContent = P.self ? 'Agora é acertar!' : 'Sorteando um colega… 😈'; };
+      if (!sameQ) buzz(40);
       return;
     }
     if (m.answered) return sentCard(m.mine);
