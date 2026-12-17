@@ -666,6 +666,7 @@ function startHost(){
     let k = 0; steps.forEach(s => { if (s.kind==='q' && hasPowers(s.type)) s.pk = k++; });
   }
   buildSteps();
+  if (params.get('debug')) window.__dbg = { qs: () => steps.filter(x=>x.q && x.q.q).map(x=>keyOf(x.q)), restart: () => restartGame() };
 
   $('#file').onchange = async e => {
     try { const txt = await e.target.files[0].text(); const d = JSON.parse(txt); bank = d.rounds ? convertOld(d) : d; saveBank(txt); buildSteps(); idx = 0; show();
@@ -1052,7 +1053,7 @@ function startHost(){
         g += `<text x="${x}" y="${y+(sp?10:8)}" text-anchor="middle" class="ctext ${sp?'sp':''}">${i===0?'🚩':sp||i}</text>`;
       });
     } else {   // escalada: 7 anéis até o centro
-      for (let lv=0; lv<climb.top; lv++){ const r = climbR(lv); g += `<circle cx="${CX}" cy="${CY}" r="${r}" class="lvring ${lv%2?'odd':''}"/>${lv%3===0?`<text x="${CX+r+4}" y="${CY+8}" class="lvtext">${lv}</text>`:''}`; }
+      for (let lv=0; lv<climb.top; lv++){ const r = climbR(lv); g += `<circle cx="${CX}" cy="${CY}" r="${r}" class="lvring ${lv%2?'odd':''}"/>`; }
     }
     g += `<circle cx="${CX}" cy="${CY}" r="${mode==='trail'?95:70}" fill="url(#cg)" class="center"/>`;
     g += `<text x="${CX}" y="${CY-6}" text-anchor="middle" class="ctitle">${mode==='trail'?'🕸️':'👑'}</text><text x="${CX}" y="${CY+34}" text-anchor="middle" class="csub">Centro da Teia</text>`;
