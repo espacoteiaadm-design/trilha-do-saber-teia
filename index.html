@@ -499,7 +499,7 @@ const POWERS = {
   shuffle:{name:'Dança das respostas',icon:'💃', desc:'Faz as respostas de um colega sorteado dançarem'},
   eat:    {name:'Come-letras',        icon:'🐛', desc:'Come letras das respostas de um colega sorteado'}
 };
-const FINAL_SCRIPT = 'Chegou a grande final: a Corrida ao Centro da Teia! A teia tem 12 anéis e o centro é a chegada. Quem fez mais pontos até aqui larga mais perto do centro; quem fez menos larga mais longe, mas pode alcançar. Em cada pergunta: acertou, avança 1 anel. O mais rápido entre os que acertaram avança 2. E quem estiver 4 anéis ou mais atrás do líder ganha 1 anel extra a cada acerto, o Turbo 🚀. Errou, fica onde está. Quem chegar primeiro ao centro ganha a coroa e mais 30 pontos. Se ninguém chegar até a última pergunta, ganha quem estiver mais perto do centro. Valendo!';
+const FINAL_SCRIPT = 'Chegou a grande final: a Corrida ao Centro da Teia! A teia tem 12 anéis e o centro é a chegada. Quem está liderando larga no anel 5; todo o resto larga entre os anéis 1 e 3, conforme os pontos. Em cada pergunta: acertou, avança 1 anel. O mais rápido entre os que acertaram avança 2. E quem estiver 4 anéis ou mais atrás do líder ganha 1 anel extra a cada acerto, o Turbo 🚀. Errou, fica onde está. Cada anel que você avança vale 20 pontos, peso dois, e quem chegar primeiro ao centro ganha a coroa e mais 30 pontos. No fim, vence quem tiver mais pontos no total. Valendo!';
 const MINI_SCRIPT = {
   sort:'Minijogo Isso ou aquilo: aparecem itens no celular, um de cada vez. Toque no lado certo, o mais rápido que puder. Cada acerto vale pontos.',
   match:'Minijogo Liga os pares: no celular, toque num item da esquerda e depois no par dele à direita. Quem ligar tudo certo e rápido ganha mais.',
@@ -662,7 +662,7 @@ function startHost(){
       steps.push({kind:'board'});
     } else {
       finalMode = 'climb';
-      steps.push({kind:'intro', title:'Final · Corrida ao Centro da Teia', intro:'Os pontos definem de que anel você larga. Acertou, avança 1 anel; o mais rápido avança 2. Quem chegar primeiro ao centro ganha a coroa! 👑', script: FINAL_SCRIPT});
+      steps.push({kind:'intro', title:'Final · Corrida ao Centro da Teia', intro:'Os pontos definem de que anel você larga. Acertou, avança 1 anel; o mais rápido avança 2. Cada anel vale 20 pontos (peso dois) e o centro dá a coroa (+30). Vence quem somar mais pontos! 👑', script: FINAL_SCRIPT});
       steps.push({kind:'climbstart'});
       draw('classic', climbN).forEach(q => { steps.push({kind:'q', type:'climb', q, mult:1}); steps.push({kind:'climb'}); });
     }
@@ -949,7 +949,7 @@ function startHost(){
   }
 
   /* Pontuação enxuta: acerto vale 10 / 15 / 20 conforme a rodada; os 3 mais rápidos levam +3/+2/+1; Turbo +3 */
-  const SPEED_BONUS = [3,2,1], TURBO = 3, CROWN = 30;
+  const SPEED_BONUS = [3,2,1], TURBO = 3, CROWN = 30, PTS_PER_RING = 20;
   const baseOf = s => Math.round(10 * ((s && s.mult) || 1));
   function score(){
     const {q, type, answers} = cur;
@@ -1004,7 +1004,7 @@ function startHost(){
       climb.prevStep = {...climb.step};
       const right = Object.entries(answers).filter(([pid,a])=>a.v===q.answer && P[pid]).sort((x,y)=>x[1].at-y[1].at);
       const topStep = Math.max(...Object.values(climb.step));
-      right.forEach(([pid],i) => { const up = (i===0 || pwOf(pid)==='clock' ? 2 : 1) + (pwOf(pid)==='double' ? 1 : 0) + ((climb.step[pid]||0) <= topStep-4 ? 1 : 0); climb.step[pid] = Math.min(climb.top, (climb.step[pid]||0)+up); P[pid].lastGain = 0; P[pid].lastUp = up; });
+      right.forEach(([pid],i) => { const up = (i===0 || pwOf(pid)==='clock' ? 2 : 1) + (pwOf(pid)==='double' ? 1 : 0) + ((climb.step[pid]||0) <= topStep-4 ? 1 : 0); const before = climb.step[pid]||0; climb.step[pid] = Math.min(climb.top, before+up); const got = (climb.step[pid]-before)*PTS_PER_RING; P[pid].score += got; P[pid].lastGain = got; P[pid].lastUp = up; });
       Object.keys(P).forEach(pid => { P[pid].prevStep = climb.prevStep[pid]; if (!right.find(r=>r[0]===pid)) P[pid].lastUp = 0; });
     }
     const turbo = turboSet();
@@ -1051,7 +1051,6 @@ function startHost(){
 
   function ranking(){
     const r = Object.values(players).sort((a,b)=>b.score-a.score);
-    if (climb && climb.winner) r.sort((a,b)=> (b===climb.winner) - (a===climb.winner));
     return r;
   }
 
@@ -1141,7 +1140,7 @@ function startHost(){
     cur = null; const r = Object.values(players).sort((a,b)=>b.score-a.score);
     climb = {top:12, step:{}, prevStep:{}, winner:null};
     const max = Math.max(1, r[0] ? r[0].score : 1);
-    r.forEach(p => climb.step[p.pid] = p.score > 0 ? Math.round(6 * p.score / max) : 0);
+    r.forEach(p => climb.step[p.pid] = p.score >= max ? 5 : 1 + Math.round(2 * Math.max(0, p.score) / max));  // líder larga no anel 5; os demais entre 1 e 3
     say('Grande final! Os pontos definiram a largada: quem pontuou mais começa mais perto do centro. Acertou, avança!');
     climbView(st, 'Grande final: corrida até o Centro da Teia', true);
     broadcastPhase();
@@ -1149,8 +1148,8 @@ function startHost(){
   function climbView(st, title, fromEdge){
     st.innerHTML = `<div class="webwrap"><div class="webbox">${webSVG('climb')}</div>
       <div class="webside"><div class="story"><b>${esc(title)}</b></div>
-        <div class="legend"><span>Acertou: +1 anel</span><span>Mais rápido: +2 anéis</span><span>🚀 4+ anéis atrás: +1 extra</span><span>Chegada no centro = 👑 +${CROWN} pontos</span></div>
-        <div class="rank">${Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map(p=>`<div><span>${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}/${climb.top}${p.lastUp?` <span class="gain">+${p.lastUp}</span>`:''}</b></div>`).join('')}</div></div></div>`;
+        <div class="legend"><span>Acertou: +1 anel</span><span>Mais rápido: +2 anéis</span><span>🚀 4+ anéis atrás: +1 extra</span><span>Cada anel = +${PTS_PER_RING} pontos</span><span>Chegada no centro = 👑 +${CROWN} pontos</span><span>Vence quem somar mais pontos</span></div>
+        <div class="rank">${Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map(p=>`<div><span>${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}/${climb.top}${p.lastUp?` <span class="gain">+${p.lastUp}</span>`:''} · ${p.score} pts</b></div>`).join('')}</div></div></div>`;
     Object.values(players).forEach((p,k) => {
       const to = climb.step[p.pid]||0, from = fromEdge ? 0 : (climb.prevStep[p.pid] ?? to);
       placePawn(p, climbXY(p, from), false);
@@ -1166,7 +1165,7 @@ function startHost(){
     const lastClimb = !steps.slice(idx+1).some(s=>s.kind==='q');
     if (atTop.length || lastClimb){
       climb.winner = atTop[0] || Object.values(players).sort((a,b)=>(climb.step[b.pid]-climb.step[a.pid]) || (b.score-a.score))[0];
-      if (climb.winner){ climb.winner.score += CROWN; say(`${climb.winner.avatar} ${climb.winner.name} chegou ao Centro da Teia e ganhou a coroa! +${CROWN} pontos! 👑`); }
+      if (climb.winner){ climb.winner.score += CROWN; const lead = ranking()[0]; say(`${climb.winner.avatar} ${climb.winner.name} ${atTop.length ? 'chegou ao Centro da Teia' : 'ficou mais perto do centro'} e ganhou a coroa! +${CROWN} pontos! 👑 Quem lidera em pontos é ${lead.avatar} ${lead.name}, com ${lead.score}!`); }
       idx = steps.findIndex(s=>s.kind==='podium') - 1;  // próximo avanço vai ao pódio
     } else say(ups ? 'Avançaram rumo ao centro!' : 'Ninguém avançou... próxima!');
     broadcastPhase();
@@ -1192,7 +1191,7 @@ function startHost(){
     const inFinal = climb && steps.slice(0, idx+1).some(x => x.kind==='climbstart');
     const svg = inFinal ? webSVG('climb', p => climbXY(p, climb.step[p.pid]||0))
                         : webSVG('trail', p => { const [ox,oy] = pawnOff(p), c = cellOf(p); return [CELLXY.cells[c][0]+ox, CELLXY.cells[c][1]+oy]; });
-    const rank = inFinal ? Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map((p,i)=>`<div class="${i<3?'top':''}"><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}/${climb.top}</b></div>`).join('')
+    const rank = inFinal ? Object.values(players).sort((a,b)=>(climb.step[b.pid]||0)-(climb.step[a.pid]||0) || b.score-a.score).map((p,i)=>`<div class="${i<3?'top':''}"><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>anel ${climb.step[p.pid]||0}/${climb.top} · ${p.score} pts</b></div>`).join('')
                          : ranking().map((p,i)=>`<div class="${i<3?'top':''}"><span>${i+1}º ${p.avatar} ${esc(p.name)}</span><b>${p.score.toLocaleString('pt-BR')}</b></div>`).join('');
     ov.innerHTML = `<div class="webwrap"><div class="webbox">${svg}</div><div class="webside"><div class="story"><b>📍 Posições agora</b>${inFinal ? ' · Corrida ao Centro da Teia' : ''}</div>
       <div class="rank ${Object.keys(players).length>7?'two':''}">${rank || '<div>Ninguém entrou ainda</div>'}</div></div></div>`;
@@ -1424,7 +1423,7 @@ function startPlayer(code){
     if (m.kind==='board') return card('🗺️', 'Olhe o tabuleiro na TV', pos);
     if (m.kind==='breath') return card('☕', 'Respiro!', pos + ' Pega um petisco, o jogo volta quando o mestre mandar.', 'breathc');
     if (m.kind==='climbstart') return card('🕸️', 'Grande final!', 'Corrida até o Centro da Teia. Seus pontos definiram o anel de largada: olhe na TV!');
-    if (m.kind==='climb') return card(m.up>0 ? '🏃' : '😅', m.up>0 ? (m.up>1 ? `Acertou! +${m.up} anéis` : 'Acertou! +1 anel') : 'Não avançou dessa vez', (m.right ? 'Resposta: ' + m.right + '. ' : '') + (m.top ? `Você está no anel ${m.ring} de ${m.top}.` : ''), m.up>0 ? 'pgood' : 'pbad');
+    if (m.kind==='climb') return card(m.up>0 ? '🏃' : '😅', m.up>0 ? (m.up>1 ? `Acertou! +${m.up} anéis` : 'Acertou! +1 anel') + (m.gain ? ` (+${m.gain} pts)` : '') : 'Não avançou dessa vez', (m.right ? 'Resposta: ' + m.right + '. ' : '') + (m.top ? `Você está no anel ${m.ring} de ${m.top}.` : ''), m.up>0 ? 'pgood' : 'pbad');
     if (m.kind==='podium') return card(m.rank===1 ? '🏆' : m.rank<=3 ? '🥇🥈🥉'.slice((m.rank-1)*2, m.rank*2) : '🎉', 'Fim de jogo!', m.rank ? `Você ficou em ${m.rank}º lugar. Obrigado por jogar!` : '', 'pgood');
     if (m.kind==='reveal'){
       if (sameQ && document.querySelector('.pcard.revealed')) return;
